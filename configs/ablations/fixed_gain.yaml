@@ -1,0 +1,2 @@
+# Frozen ablation config: fixed gain alpha = 0.3 (Table IV)
+fixed_gain: 0.3
