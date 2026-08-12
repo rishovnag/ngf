@@ -1,0 +1,9 @@
+# Banded residual correction on the factored forecast (no cone fusion):
+# the second prescription, run standalone. Sector-block mask is the
+# pre-registered support (panel ordering is sector-grouped).
+variant: br
+band_mode: sector
+band_rho: 0.9
+results_dir: results
+rcov_store: ../results/rcov_store.npz
+events_file: ../events/registry.yaml

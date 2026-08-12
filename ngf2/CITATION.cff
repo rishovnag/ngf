@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the accompanying paper."
+title: "ngf2: Closing the Compression Tax — Full-Cone Measurement Fusion and Banded Residual Corrections for Factored Manifold Covariance Filters"
+authors:
+  - family-names: Nag
+    given-names: Rishov
+    affiliation: "University of Calcutta"
+  - family-names: Choudhury
+    given-names: Sankhayan
+    affiliation: "University of Calcutta"
+repository-code: "https://github.com/rishovnag/ngf"
+license: MIT
+version: 0.1.0
+date-released: 2026-08-09
+preferred-citation:
+  type: article
+  title: >-
+    Closing the Compression Tax: Full-Cone Measurement Fusion with a
+    Factored Grassmann Prior for Realized Covariance Forecasting
+  authors:
+    - family-names: Nag
+      given-names: Rishov
+      affiliation: "University of Calcutta"
+    - family-names: Choudhury
+      given-names: Sankhayan
+      affiliation: "University of Calcutta"
+  year: 2026
+  notes: "In preparation; builds on Nag & Choudhury, The Representation Floor (submitted to IEEE TSP)"

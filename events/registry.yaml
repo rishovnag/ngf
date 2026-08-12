@@ -1,0 +1,93 @@
+# Hand-labeled registry of Indian-market stress events (paper Sec. VI-G).
+# Dates are trading-relevant sessions (event date or first tradable session).
+# type: credit | policy | pandemic | geopolitical | idiosyncratic | macro
+# REVIEW ME: edit freely; detection metrics are recomputed from this file.
+events:
+  - date: 2018-09-21
+    name: IL&FS default contagion / DHFL crash session
+    type: credit
+    source: "NBFC contagion; DHFL -42% intraday, Yes Bank -29% (NSE session records)"
+  - date: 2018-09-24
+    name: NBFC contagion continuation
+    type: credit
+    source: "Follow-through selloff in financials after IL&FS default"
+  - date: 2019-05-23
+    name: Lok Sabha election result session
+    type: policy
+    source: "General-election counting day; intraday reversal"
+  - date: 2019-09-20
+    name: Corporate tax cut announcement
+    type: policy
+    source: "Nifty +5.3%, largest one-day gain in a decade"
+  - date: 2020-02-01
+    name: Union Budget 2020 session
+    type: policy
+    source: "Special Saturday session; Nifty -2.5%"
+  - date: 2020-02-28
+    name: COVID-19 global selloff reaches India
+    type: pandemic
+    source: "Nifty -3.7% amid global risk-off"
+  - date: 2020-03-06
+    name: Yes Bank moratorium
+    type: credit
+    source: "RBI moratorium announced 2020-03-05 evening; Yes Bank -56% next session"
+  - date: 2020-03-09
+    name: COVID / oil-price-war crash
+    type: pandemic
+    source: "Nifty -4.9%; crude collapse"
+  - date: 2020-03-12
+    name: COVID crash acceleration
+    type: pandemic
+    source: "Nifty -8.3%; worst day since 2008 at the time"
+  - date: 2020-03-13
+    name: Lower circuit breaker session
+    type: pandemic
+    source: "Trading halted at open; violent rebound"
+  - date: 2020-03-23
+    name: COVID crash trough
+    type: pandemic
+    source: "Nifty -12.98%, largest one-day fall on record"
+  - date: 2021-02-01
+    name: Union Budget 2021 rally
+    type: policy
+    source: "Nifty +4.7% on budget day"
+  - date: 2021-04-12
+    name: Second-wave lockdown fears
+    type: pandemic
+    source: "Nifty -3.5% on state lockdown announcements"
+  - date: 2022-02-24
+    name: Russia invades Ukraine
+    type: geopolitical
+    source: "Nifty -4.8%"
+  - date: 2022-06-13
+    name: Global inflation / Fed 75bp selloff
+    type: macro
+    source: "Nifty -2.6% amid global rate repricing"
+  - date: 2023-01-25
+    name: Adani-Hindenburg report, first session
+    type: idiosyncratic
+    source: "Hindenburg report published 2023-01-24 (US); Adani group -5 to -20%"
+  - date: 2023-01-27
+    name: Adani-Hindenburg follow-through
+    type: idiosyncratic
+    source: "Adani Enterprises -18%; banks with exposure sold off"
+  - date: 2023-03-13
+    name: SVB failure spillover
+    type: credit
+    source: "Global banking stress; Nifty Bank underperformance"
+  - date: 2024-06-03
+    name: Exit-poll rally
+    type: policy
+    source: "Nifty +3.3% on exit polls"
+  - date: 2024-06-04
+    name: Election result session
+    type: policy
+    source: "Nifty -5.9% intraday as counting diverged from exit polls"
+  - date: 2024-08-05
+    name: Yen-carry unwind
+    type: macro
+    source: "Global carry-trade unwind; Nifty -2.7%"
+  - date: 2025-04-07
+    name: US tariff shock global crash
+    type: macro
+    source: "Global selloff following US tariff announcements; Nifty -3.2%"
