@@ -1,0 +1,13 @@
+# Rank-k sweep of the frozen-backbone recipe: load the Stage-1 k=5
+# ablation checkpoints as the base filter and train only the smoother
+# forgetting rate and the combination weight (same recipe as
+# panel_a_fc_frozen.yaml). Used by scripts/rank_curve.py.
+variant: fc
+fuse_space: linear
+anchor_space: linear
+freeze_base: true
+k: 5
+base_checkpoint_dir: ../results/ablation_k5
+results_dir: results
+rcov_store: ../results/rcov_store.npz
+events_file: ../events/registry.yaml

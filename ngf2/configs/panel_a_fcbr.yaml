@@ -1,0 +1,9 @@
+# Both prescriptions composed: cone fusion + banded residual correction.
+variant: fcbr
+fuse_space: linear
+anchor_space: linear
+band_mode: sector
+band_rho: 0.9
+results_dir: results
+rcov_store: ../results/rcov_store.npz
+events_file: ../events/registry.yaml
