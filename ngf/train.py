@@ -1,15 +1,16 @@
-"""Training engine for NGF on the RCOV store.
+"""Estimation of the factor-subspace filter.
 
-Chronological 60/20/20 split. Trains with truncated-BPTT sequence batches
-against the single QLIKE objective (one-step filtered + iterated endpoint
-horizons), validates on one-step QLIKE over the validation region,
-early-stops, and evaluates by running the filter across the full series.
+Chronological 60/20/20 split. Truncated backpropagation over windows of
+blocks against one QLIKE objective (the one-step forecasts along the
+window plus the iterated forecasts at both horizons from its end),
+validation on the one-step QLIKE of the validation sample, early
+stopping, and forecasts from one pass of the filter over the whole
+series. The recipe is shared by every estimated model (ngf.fusion,
+ngf.baselines).
 """
 from __future__ import annotations
 
 import copy
-import time
-from pathlib import Path
 
 import numpy as np
 import torch
@@ -26,11 +27,11 @@ def splits(T: int, cfg: dict):
     return tr, va
 
 
-def prepare(store: dict, cfg: dict, estimator: str | None = None):
-    est = estimator or cfg["rcov_estimator"]
-    Sig = torch.as_tensor(store[est], dtype=DTYPE)
+def prepare(store: dict, cfg: dict):
+    """Targets and exogenous features as tensors; the features are
+    standardized with moments of the training sample."""
+    Sig = torch.as_tensor(store["rcov"], dtype=DTYPE)
     exog = torch.as_tensor(store["exog"], dtype=DTYPE)
-    # standardize exog on the training region only
     tr, _ = splits(len(Sig), cfg)
     mu, sd = exog[:tr].mean(0), exog[:tr].std(0) + 1e-12
     exog = (exog - mu) / sd
@@ -41,11 +42,10 @@ def _slice_state(all_state: State, idx: torch.Tensor) -> State:
     return State(all_state.U[idx], all_state.lam[idx], all_state.d[idx])
 
 
-def train_ngf(store: dict, cfg: dict, seed: int = 0, verbose: bool = True,
-              estimator: str | None = None):
+def train_ngf(store: dict, cfg: dict, seed: int = 0, verbose: bool = True):
     torch.manual_seed(seed)
     np.random.seed(seed)
-    Sig, exog = prepare(store, cfg, estimator)
+    Sig, exog = prepare(store, cfg)
     T, N, _ = Sig.shape
     k = cfg["k"]
     tr_end, va_end = splits(T, cfg)
@@ -142,11 +142,10 @@ def _region_qlike(model, Sig, exog, cfg, lo, hi) -> float:
 
 
 @torch.no_grad()
-def ngf_forecasts(model, store: dict, cfg: dict,
-                  estimator: str | None = None) -> dict:
-    """Full-series forecasts in the shared alignment convention:
-    {h: (T, N, N) array, entry t = forecast of block t issued at t - h}."""
-    Sig, exog = prepare(store, cfg, estimator)
+def ngf_forecasts(model, store: dict, cfg: dict) -> dict:
+    """Forecasts of the whole series in the shared alignment:
+    {h: (T, N, N)}, entry t = forecast of block t issued at t - h."""
+    Sig, exog = prepare(store, cfg)
     T, N, _ = Sig.shape
     res = filter_series(model, Sig, exog, cfg, horizons=tuple(cfg["horizons"]))
     out = {h: np.full((T, N, N), np.nan) for h in cfg["horizons"]}
@@ -158,4 +157,4 @@ def ngf_forecasts(model, store: dict, cfg: dict,
             continue
         for tt, M in res["iterated"][h].items():
             out[h][tt] = M.numpy()
-    return out, res
+    return out

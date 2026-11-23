@@ -1,14 +1,12 @@
-"""Riemannian geometry primitives: Grassmann Gr(N, k) and SPD manifolds.
+"""Geometry of the Grassmann manifold Gr(N, k).
 
 All operations are batched torch implementations (leading batch dims
 broadcast). Points on Gr(N, k) are represented by orthonormal N×k
 matrices U; all statistics computed here are invariant to U -> U R,
 R in O(k), which the unit tests assert.
 
-References:
-  Edelman, Arias & Smith (1998) for the Grassmann Exp/Log;
-  Pennec, Fillard & Ayache (2006) for the affine-invariant SPD metric;
-  Arsigny et al. (2007) for the Log-Euclidean metric.
+Reference: Edelman, Arias and Smith (1998) for the exponential and
+logarithm maps.
 """
 from __future__ import annotations
 
@@ -120,52 +118,3 @@ def procrustes_align(U_obs: torch.Tensor, U_ref: torch.Tensor) -> torch.Tensor:
     """
     W, _, Zh = torch.linalg.svd(U_obs.transpose(-2, -1) @ U_ref)
     return U_obs @ (W @ Zh)
-
-
-# ═══════════════════════════════════════════════════════════════════════════
-# SPD manifold S_N^{++}
-# ═══════════════════════════════════════════════════════════════════════════
-
-def _sym(A: torch.Tensor) -> torch.Tensor:
-    return 0.5 * (A + A.transpose(-2, -1))
-
-
-def spd_logm(A: torch.Tensor) -> torch.Tensor:
-    w, V = torch.linalg.eigh(_sym(A))
-    return (V * torch.log(w.clamp_min(_EPS)).unsqueeze(-2)) @ V.transpose(-2, -1)
-
-
-def spd_expm(A: torch.Tensor) -> torch.Tensor:
-    w, V = torch.linalg.eigh(_sym(A))
-    return (V * torch.exp(w).unsqueeze(-2)) @ V.transpose(-2, -1)
-
-
-def spd_sqrtm(A: torch.Tensor, inverse: bool = False) -> torch.Tensor:
-    w, V = torch.linalg.eigh(_sym(A))
-    w = w.clamp_min(_EPS)
-    p = torch.rsqrt(w) if inverse else torch.sqrt(w)
-    return (V * p.unsqueeze(-2)) @ V.transpose(-2, -1)
-
-
-def spd_dist_le(A: torch.Tensor, B: torch.Tensor) -> torch.Tensor:
-    """Log-Euclidean distance ||log A - log B||_F."""
-    return (spd_logm(A) - spd_logm(B)).norm(dim=(-2, -1))
-
-
-def spd_dist_ai(A: torch.Tensor, B: torch.Tensor) -> torch.Tensor:
-    """Affine-invariant distance ||log(A^{-1/2} B A^{-1/2})||_F."""
-    Ai = spd_sqrtm(A, inverse=True)
-    return spd_logm(Ai @ B @ Ai).norm(dim=(-2, -1))
-
-
-def spd_geodesic(A: torch.Tensor, B: torch.Tensor, t: float,
-                 metric: str = "LE") -> torch.Tensor:
-    """Point at parameter t on the geodesic from A (t=0) to B (t=1)."""
-    if metric == "LE":
-        return spd_expm((1 - t) * spd_logm(A) + t * spd_logm(B))
-    if metric == "AI":
-        As = spd_sqrtm(A)
-        Ai = spd_sqrtm(A, inverse=True)
-        mid = spd_expm(t * spd_logm(Ai @ B @ Ai))
-        return _sym(As @ mid @ As)
-    raise ValueError(f"unknown metric {metric!r}")

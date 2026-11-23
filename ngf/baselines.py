@@ -1,25 +1,30 @@
-"""Baselines (paper Sec. VI-D).
+"""Benchmark forecasters (Section 3.5 of the paper).
 
- (i)    EWMA (RiskMetrics, lambda = 0.94)
- (ii)   scalar DCC(1,1) with GARCH(1,1) marginals, fit on block returns
- (iii)  HAR-DRD: HAR on Cholesky factors of RCOV (Chiriac & Voev)
- (iv)   Ledoit-Wolf shrinkage of the trailing mean RCOV
- (v)    geodesic random walk / drift — geometry without learning
- (vi)   Euclidean vech-GRU — learning without geometry, parameter-matched
-        to NGF; indefinite outputs are eigenvalue-repaired at evaluation
-        only and the repair rate is reported.
- (vii)  DCC-NL — DCC dynamics with the Ledoit-Wolf (2020) analytical
-        nonlinear shrinkage of the unconditional correlation target
-        (Engle-Ledoit-Wolf 2019). Revision baseline, disclosed as such.
- (viii) GROUSE / PETRELS — hand-specified online subspace trackers
-        slotted into the same rank-k-plus-diagonal state family as NGF
-        (tracked subspace + EWMA-smoothed magnitudes), so the comparison
-        isolates learned vs hand-specified *subspace* dynamics.
-        Revision baselines, disclosed as such.
+Smoothers
+    EWMA (RiskMetrics) and the diurnal EWMA: the EWMA of the
+    deseasonalized covariance, rescaled by the level factor of the target
+    block.
+Without an estimated network
+    DCC-GARCH: scalar DCC(1,1) with GARCH(1,1) margins on block returns.
+    DCC-NL: the same with the analytical nonlinear shrinkage of the
+        correlation target (Engle, Ledoit and Wolf 2019).
+    Cholesky-HAR: a heterogeneous autoregression on the Cholesky factors
+        (after Chiriac and Voev 2011). The stores key this model as
+        "HAR-DRD", the name in use when they were written;
+        ngf.labels.display maps the key to the name shown. It is not the
+        variance-correlation HAR-DRD of Oh and Patton.
+    Ledoit-Wolf: linear shrinkage of the trailing mean.
+    Geodesic random walk: the filter's state space without estimation.
+    GROUSE, PETRELS: subspace trackers embedded in the filter's state,
+        with the tracked subspace and EWMA-smoothed magnitudes.
+Estimated, on the filter's recipe (ngf.train)
+    Euclidean vech-GRU: the unconstrained control, matched to the filter
+        in its parameter count and inputs.
+    SPD-SRU: a recurrent network on the SPD manifold.
 
-Every forecaster returns a dict {horizon: (T, N, N) array} where entry t
-is the forecast of Sigma_{t} issued at t - horizon (NaN-padded where no
-forecast exists), so all models share one alignment convention.
+Every forecaster returns {horizon: (T, N, N)}, where entry t is the
+forecast of block t issued at t - horizon (NaN where no forecast exists),
+so that all models share one alignment.
 """
 from __future__ import annotations
 
@@ -27,6 +32,8 @@ import numpy as np
 import torch
 import torch.nn as nn
 from scipy.optimize import minimize
+
+from .data import phase_factors
 
 from .geometry import grassmann_exp, grassmann_log
 from .state import State, decompose, reconstruct
@@ -37,7 +44,7 @@ def _empty(T, N, horizons):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# (i) EWMA
+# EWMA and the diurnal EWMA
 # ═══════════════════════════════════════════════════════════════════════════
 
 def ewma_forecast(Sigmas: np.ndarray, lam: float = 0.94,
@@ -53,8 +60,37 @@ def ewma_forecast(Sigmas: np.ndarray, lam: float = 0.94,
     return out
 
 
+def diurnal_ewma_forecast(Sigmas: np.ndarray, block_id: np.ndarray,
+                          fit_end: int, val_end: int, horizons=(1, 5),
+                          lam_grid=(0.90, 0.92, 0.94, 0.95, 0.96, 0.97),
+                          n_phase: int = 5) -> tuple[dict, dict]:
+    """Diurnally adjusted EWMA. The phase factors s_b come from the
+    training region; EWMA runs on Sigma_t / s_{b(t)} and the forecast of
+    block t is rescaled by s_{b(t)}, the factor of the target block. The
+    forgetting factor is selected per horizon on the validation region
+    [fit_end, val_end) by mean QLIKE. Returns (forecasts, info) with
+    info = {"lambda": {h: lam}, "val_qlike": {h: v}, "phase_factors": s_b}.
+    Nothing here uses the test region."""
+    from .evaluation import qlike_series
+    T, N, _ = Sigmas.shape
+    s_b = phase_factors(Sigmas, block_id, fit_end, n_phase)
+    fac = s_b[block_id][:, None, None]
+    val_idx = np.arange(fit_end, val_end)
+    out, lam_sel, val_sel = {}, {}, {}
+    for h in horizons:
+        best = None
+        for lam in lam_grid:
+            F = ewma_forecast(Sigmas / fac, lam, (h,))[h] * fac
+            v = float(np.nanmean(qlike_series(F, Sigmas, val_idx)))
+            if best is None or v < best[0]:
+                best = (v, lam, F)
+        val_sel[h], lam_sel[h], out[h] = best
+    return out, {"lambda": lam_sel, "val_qlike": val_sel,
+                 "phase_factors": s_b}
+
+
 # ═══════════════════════════════════════════════════════════════════════════
-# (ii) scalar DCC(1,1)-GARCH(1,1) on block returns
+# DCC-GARCH and DCC-NL: scalar DCC(1,1) with GARCH(1,1) margins on block returns
 # ═══════════════════════════════════════════════════════════════════════════
 
 def _garch11_fit(r: np.ndarray):
@@ -158,7 +194,7 @@ def dcc_forecast(returns: np.ndarray, fit_end: int, horizons=(1, 5),
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# (iii) HAR-DRD on Cholesky factors
+# Cholesky-HAR (key "HAR-DRD" in the stores)
 # ═══════════════════════════════════════════════════════════════════════════
 
 def har_drd_forecast(Sigmas: np.ndarray, fit_end: int,
@@ -204,7 +240,7 @@ def har_drd_forecast(Sigmas: np.ndarray, fit_end: int,
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# (iv) Ledoit-Wolf shrinkage of trailing mean RCOV
+# Ledoit-Wolf shrinkage of the trailing mean
 # ═══════════════════════════════════════════════════════════════════════════
 
 def ledoit_wolf_forecast(Sigmas: np.ndarray, window: int = 125,
@@ -229,18 +265,15 @@ def ledoit_wolf_forecast(Sigmas: np.ndarray, window: int = 125,
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# (v) Geodesic random walk / drift (geometry, no learning)
+# Geodesic random walk: the state space without estimation
 # ═══════════════════════════════════════════════════════════════════════════
 
-def geodesic_rw_forecast(Sigmas: np.ndarray, k: int, drift: bool = True,
-                         rho: float = 0.5, horizons=(1, 5)) -> dict:
-    """State-coordinate random walk with optional geodesic drift.
-
-    RW: forecast(t+h | t) = Sigma(Pi(Sigma_t)).
-    Drift: extrapolate along the connecting geodesic with shrink rho:
-    U_{t+h|t} = Exp_{U_t}(h * rho * -Log_{U_t}(U_{t-1})), lambda and d
-    linearly extrapolated with the same shrink.
-    """
+def geodesic_rw_forecast(Sigmas: np.ndarray, k: int, rho: float = 0.5,
+                         horizons=(1, 5)) -> dict:
+    """Random walk in state coordinates with a damped geodesic drift: the
+    subspace is extrapolated along the geodesic from the previous to the
+    current state, and lambda and d linearly, by the factor
+    rho (1 - rho^h) / (1 - rho), which stays bounded in h."""
     T, N, _ = Sigmas.shape
     St = torch.as_tensor(Sigmas, dtype=torch.float64)
     out = _empty(T, N, horizons)
@@ -250,63 +283,37 @@ def geodesic_rw_forecast(Sigmas: np.ndarray, k: int, drift: bool = True,
         for h in horizons:
             if t + h >= T:
                 continue
-            if not drift:
-                fc = reconstruct(cur)[0].numpy()
-            else:
-                # damped extrapolation: geometric sum rho(1-rho^h)/(1-rho)
-                # stays bounded in h (the v1 linear h*rho factor made this
-                # baseline a strawman at h=5)
-                fac = rho * (1 - rho ** h) / (1 - rho)
-                back = grassmann_log(cur.U, prev.U)
-                U_fc = grassmann_exp(cur.U, -fac * back)
-                lam_fc = cur.lam + fac * (cur.lam - prev.lam)
-                d_fc = cur.d + fac * (cur.d - prev.d)
-                fc = reconstruct(State(U_fc, lam_fc, d_fc))[0].numpy()
-            out[h][t + h] = fc
+            fac = rho * (1 - rho ** h) / (1 - rho)
+            back = grassmann_log(cur.U, prev.U)
+            U_fc = grassmann_exp(cur.U, -fac * back)
+            lam_fc = cur.lam + fac * (cur.lam - prev.lam)
+            d_fc = cur.d + fac * (cur.d - prev.d)
+            out[h][t + h] = reconstruct(State(U_fc, lam_fc, d_fc))[0].numpy()
         prev = cur
     return out
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# (vi) Euclidean vech-GRU (learning, no geometry)
+# Euclidean vech-GRU: the unconstrained control
 #
-# Two coordinate systems:
-#   "logchol" (default, the fair control): vech of the Cholesky factor
-#     with log-diagonal. Bijective to R^D; reconstruction P P^T is PD for
-#     every output, so the control trains against the SAME QLIKE loss as
-#     NGF. This cell of the 2x2 is "learning without geometry" done
-#     competently: PD is guaranteed by parameterization, not by a
-#     Riemannian state space.
-#   "raw" (appendix): vech(Sigma) with MSE training and eigenvalue repair
-#     at evaluation — kept to document that naive Euclidean coordinates
-#     degenerate (v1 result: 72-92% repair rates, QLIKE ~1e7).
+# Coordinates: the half-vectorized Cholesky factor with the diagonal in
+# logarithms. The map is a bijection to R^D and the reconstruction P P^T is
+# positive definite for every output, so the control is trained on the same
+# QLIKE loss as the filter.
 # ═══════════════════════════════════════════════════════════════════════════
 
 class VechGRU(nn.Module):
-    def __init__(self, N: int, hidden: int):
+    def __init__(self, N: int, hidden: int, n_exog: int = 0):
         super().__init__()
         self.N = N
         self.D = N * (N + 1) // 2
-        self.gru = nn.GRU(self.D, hidden, batch_first=True)
+        self.n_exog = n_exog
+        self.gru = nn.GRU(self.D + n_exog, hidden, batch_first=True)
         self.head = nn.Linear(hidden, self.D)
 
     def forward(self, x, h0=None):
         y, hT = self.gru(x, h0)
         return self.head(y), hT
-
-
-def _vech(S):
-    N = S.shape[-1]
-    i, j = np.tril_indices(N)
-    return S[..., i, j]
-
-
-def _unvech(v, N):
-    i, j = np.tril_indices(N)
-    S = np.zeros(v.shape[:-1] + (N, N))
-    S[..., i, j] = v
-    S[..., j, i] = v
-    return S
 
 
 def _logchol_np(Sigmas: np.ndarray) -> np.ndarray:
@@ -338,39 +345,49 @@ def _logchol_reconstruct_torch(z: torch.Tensor, N: int) -> torch.Tensor:
     return P @ P.transpose(-2, -1)
 
 
-def match_hidden_size(N: int, k: int, cfg: dict) -> int:
-    """Pick the vech-GRU hidden size that parameter-matches NGF."""
+def match_hidden_size(N: int, k: int, cfg: dict, n_exog: int = 0) -> int:
+    """Pick the vech-GRU hidden size that parameter-matches NGF.
+    n_exog is the number of exogenous inputs appended to the vech."""
     from .model import NGF
     target = sum(p.numel() for p in NGF(N, k, cfg).parameters())
     best, best_err = 8, float("inf")
     D = N * (N + 1) // 2
     for Hh in range(8, 512):
-        n = 3 * (D * Hh + Hh * Hh + 2 * Hh) + (Hh * D + D)
+        n = 3 * ((D + n_exog) * Hh + Hh * Hh + 2 * Hh) + (Hh * D + D)
         err = abs(n - target)
         if err < best_err:
             best, best_err = Hh, err
     return best
 
 
+def _standardize_exog(exog: np.ndarray, fit_end: int) -> np.ndarray:
+    """Training-region standardization, identical to ngf.train.prepare."""
+    exog = np.asarray(exog, dtype=np.float64)
+    mu = exog[:fit_end].mean(0)
+    sd = exog[:fit_end].std(0, ddof=1) + 1e-12
+    return (exog - mu) / sd
+
+
 def vech_gru_forecast(Sigmas: np.ndarray, fit_end: int, val_end: int,
-                      cfg: dict, k: int, seed: int = 0,
-                      horizons=(1, 5)) -> tuple[dict, float]:
-    """Parameter-matched Euclidean control. Coordinates from
-    cfg['vech_coords']:
+                      cfg: dict, k: int, seed: int = 0, horizons=(1, 5),
+                      exog: np.ndarray | None = None) -> dict:
+    """The unconstrained control: a GRU on the half-vectorized Cholesky
+    factor with the diagonal in logarithms (positive definite by
+    parameterization), with the exogenous features x_t appended to its
+    input and a hidden size that matches the parameter count of the
+    filter. The training history of the last call is left in
+    vech_gru_forecast.last_history.
 
-    "logchol": trains against the same QLIKE loss as NGF (outputs PD by
-    parameterization; repair rate is structurally 0).
-    "raw": v1 behavior — MSE on vech(Sigma), eigenvalue repair at eval
-    only, repair rate reported (appendix documentation of degeneracy).
-    """
-    if cfg.get("vech_coords", "logchol") == "logchol":
-        return _vech_gru_logchol(Sigmas, fit_end, val_end, cfg, k, seed,
-                                 horizons)
-    return _vech_gru_raw(Sigmas, fit_end, val_end, cfg, k, seed, horizons)
-
-
-def _vech_gru_logchol(Sigmas, fit_end, val_end, cfg, k, seed,
-                      horizons) -> tuple[dict, float]:
+    Mirrors ngf.train.train_ngf step for step: windows of cfg['seq_len']
+    blocks, cfg['batch_size'] windows per update,
+    (fit_end - L - max_h) // (B * L // 4) updates per epoch, linear LR
+    warmup then ReduceLROnPlateau on validation QLIKE, gradient clipping,
+    early stopping counted in epochs, and the loss of
+    ngf.model.sequence_loss: mean one-step QLIKE along the window plus the
+    iterated endpoint terms at every training horizon. Iterated steps
+    feed the network its own prediction with x held at its value at the
+    issue block, as the filter does."""
+    from .state import qlike as qlike_t
     torch.manual_seed(seed)
     np.random.seed(seed)
     T, N, _ = Sigmas.shape
@@ -379,35 +396,81 @@ def _vech_gru_logchol(Sigmas, fit_end, val_end, cfg, k, seed,
     Zt = torch.as_tensor((Z_np - mu) / sd, dtype=torch.float64)
     mu_t = torch.as_tensor(mu); sd_t = torch.as_tensor(sd)
     Sig_t = torch.as_tensor(Sigmas, dtype=torch.float64)
-    hidden = match_hidden_size(N, k, cfg)
-    net = VechGRU(N, hidden).double()
-    opt = torch.optim.Adam(net.parameters(), lr=cfg.get("lr", 3e-4),
+    if exog is not None:
+        X = torch.as_tensor(_standardize_exog(exog, fit_end),
+                            dtype=torch.float64)
+    else:
+        X = Zt.new_zeros((T, 0))
+    n_x = X.shape[1]
+    inp = torch.cat([Zt, X], dim=-1)                    # (T, D + n_x)
+    hidden = match_hidden_size(N, k, cfg, n_exog=n_x)
+    net = VechGRU(N, hidden, n_exog=n_x).double()
+    lr0 = cfg.get("lr", 3e-4)
+    opt = torch.optim.Adam(net.parameters(), lr=lr0,
                            weight_decay=cfg.get("weight_decay", 1e-5))
-    from .state import qlike as qlike_t
+    plateau = torch.optim.lr_scheduler.ReduceLROnPlateau(
+        opt, mode="min", factor=cfg.get("lr_plateau_factor", 0.5),
+        patience=cfg.get("lr_plateau_patience", 4),
+        min_lr=cfg.get("lr_min", 1e-5))
+    warmup = cfg.get("warmup_epochs", 0)
     L = min(cfg.get("seq_len", 64), max(8, fit_end // 4))
+    B = cfg.get("batch_size", 16)
+    hz_train = tuple(cfg.get("horizons", horizons))
+    max_h = max(hz_train)
+    steps_per_epoch = max(1, (fit_end - L - max_h) // (B * L // 4))
+
+    def _recon(z):
+        return _logchol_reconstruct_torch(z * sd_t + mu_t, N)
+
+    def _iterate(z, hcur, x_hold, n_steps):
+        """Yield (step, z_step): z is the prediction `step` blocks past
+        the issue block; later steps feed the prediction back in."""
+        for step_i in range(1, n_steps + 1):
+            yield step_i, z
+            if step_i < n_steps:
+                y2, hcur = net.gru(torch.cat([z, x_hold], -1).unsqueeze(1),
+                                   hcur)
+                z = net.head(y2[:, 0])
+
     best_val, best_state, patience = np.inf, None, 0
-
-    def _qlike_of(zhat, targets):
-        H = _logchol_reconstruct_torch(zhat * sd_t + mu_t, N)
-        return qlike_t(H, targets)
-
+    history = []
     for epoch in range(cfg.get("epochs", 80)):
         net.train()
-        starts = np.random.randint(0, fit_end - L - 1, size=64)
-        batch = torch.stack([Zt[s: s + L] for s in starts])
-        targ = torch.stack([Sig_t[s + 1: s + L + 1] for s in starts])
-        pred, _ = net(batch)
-        loss = _qlike_of(pred, targ).mean()
-        if torch.isfinite(loss):
-            opt.zero_grad(); loss.backward()
+        if warmup and epoch < warmup:
+            for g in opt.param_groups:
+                g["lr"] = lr0 * (epoch + 1) / warmup
+        ep_loss = 0.0
+        for _ in range(steps_per_epoch):
+            starts = np.random.randint(0, fit_end - L - max_h, size=B)
+            idx = torch.as_tensor(starts)
+            win = torch.stack([inp[s: s + L] for s in starts])   # (B, L, .)
+            y, hT = net(win)            # y[:, i] predicts block start+i+1
+            targ = torch.stack([Sig_t[s + 1: s + L] for s in starts])
+            loss = qlike_t(_recon(y[:, :-1]), targ).mean()
+            for step_i, z in _iterate(y[:, -1], hT, X[idx + L - 1], max_h):
+                if step_i in hz_train:
+                    loss = loss + qlike_t(
+                        _recon(z), Sig_t[idx + L - 1 + step_i]
+                    ).mean() / len(hz_train)
+            if not torch.isfinite(loss):
+                opt.zero_grad()
+                continue
+            opt.zero_grad()
+            loss.backward()
             torch.nn.utils.clip_grad_norm_(net.parameters(),
                                            cfg.get("grad_clip_norm", 1.0))
             opt.step()
+            ep_loss += loss.item()
         net.eval()
         with torch.no_grad():
-            pv, _ = net(Zt[:val_end - 1].unsqueeze(0))
-            vl = _qlike_of(pv[0, fit_end - 1:],
-                           Sig_t[fit_end: val_end]).mean().item()
+            pv, _ = net(inp[:val_end - 1].unsqueeze(0))
+            vl = qlike_t(_recon(pv[0, fit_end - 1:]),
+                         Sig_t[fit_end: val_end]).mean().item()
+        if epoch >= warmup:
+            plateau.step(vl)
+        history.append({"epoch": epoch,
+                        "train_loss": ep_loss / steps_per_epoch,
+                        "val_qlike": vl, "lr": opt.param_groups[0]["lr"]})
         if vl < best_val - 1e-5:
             best_val, patience = vl, 0
             best_state = {kk: v.clone() for kk, v in net.state_dict().items()}
@@ -420,102 +483,21 @@ def _vech_gru_logchol(Sigmas, fit_end, val_end, cfg, k, seed,
     net.eval()
     out = _empty(T, N, horizons)
     with torch.no_grad():
-        h = None
-        for t in range(1, T):
-            y, h = net(Zt[t - 1: t].unsqueeze(0), h)
-            h_step = h
-            yy = y
-            for step_i in range(1, max(horizons) + 1):
-                z_next = yy[:, -1:, :]
-                if step_i in horizons and (t - 1 + step_i) < T:
-                    H = _logchol_reconstruct_torch(
-                        z_next[0, 0] * sd_t + mu_t, N)
-                    out[step_i][t - 1 + step_i] = H.numpy()
-                yy, h_step = net(z_next, h_step)
-    return out, 0.0                      # PD by parameterization — no repairs
-
-
-def _vech_gru_raw(Sigmas, fit_end, val_end, cfg, k, seed,
-                  horizons) -> tuple[dict, float]:
-    """v1 raw-vech control (appendix): MSE training, repair at eval."""
-    torch.manual_seed(seed)
-    np.random.seed(seed)
-    T, N, _ = Sigmas.shape
-    V = _vech(Sigmas)
-    mu, sd = V[:fit_end].mean(0), V[:fit_end].std(0) + 1e-12
-    Z = (V - mu) / sd
-    Zt = torch.as_tensor(Z, dtype=torch.float32)
-    hidden = match_hidden_size(N, k, cfg)
-    net = VechGRU(N, hidden)
-    opt = torch.optim.Adam(net.parameters(), lr=1e-3, weight_decay=1e-5)
-    L = min(cfg.get("seq_len", 64), max(8, fit_end // 4))
-    best_val, best_state, patience = np.inf, None, 0
-    for epoch in range(cfg.get("epochs", 60)):
-        net.train()
-        starts = np.random.randint(0, fit_end - L - 1, size=64)
-        batch = torch.stack([Zt[s: s + L] for s in starts])
-        target = torch.stack([Zt[s + 1: s + L + 1] for s in starts])
-        pred, _ = net(batch)
-        loss = ((pred - target) ** 2).mean()
-        opt.zero_grad(); loss.backward()
-        torch.nn.utils.clip_grad_norm_(net.parameters(), 5.0)
-        opt.step()
-        net.eval()
-        with torch.no_grad():
-            pv, _ = net(Zt[:val_end - 1].unsqueeze(0))
-            vl = ((pv[0, fit_end - 1:] - Zt[fit_end: val_end]) ** 2).mean().item()
-        if vl < best_val - 1e-5:
-            best_val, patience = vl, 0
-            best_state = {kk: v.clone() for kk, v in net.state_dict().items()}
-        else:
-            patience += 1
-            if patience >= cfg.get("early_stopping_patience", 10):
-                break
-    if best_state is not None:
-        net.load_state_dict(best_state)
-    net.eval()
-    out = _empty(T, N, horizons)
-    n_rep, n_tot = 0, 0
-    with torch.no_grad():
-        h = None
-        for t in range(1, T):
-            # h has consumed indices 0..t-2; consume t-1 -> predict index t
-            y, h = net(Zt[t - 1: t].unsqueeze(0), h)
-            h_step = h
-            preds = {}
-            yy = y
-            for step_i in range(1, max(horizons) + 1):
-                z_next = yy[:, -1:, :]
-                if step_i in horizons:
-                    preds[step_i] = z_next[0, 0].numpy()
-                yy, h_step = net(z_next, h_step)
-            for hz, zv in preds.items():
-                tt = t - 1 + hz
-                if tt < T:
-                    v = zv * sd + mu
-                    S = _unvech(v, N)
-                    w, Vv = np.linalg.eigh(S)
-                    n_tot += 1
-                    if w.min() <= 0:
-                        n_rep += 1
-                        w = np.maximum(w, 1e-8 * max(w.max(), 1e-8))
-                        S = (Vv * w) @ Vv.T
-                    out[hz][tt] = S
-    repair_rate = n_rep / max(n_tot, 1)
-    return out, repair_rate
+        Hs, _ = net.gru(inp.unsqueeze(0))           # (1, T, hidden)
+        z1 = net.head(Hs[0])     # z1[i]: forecast of block i+1 issued at i
+        for step_i, z in _iterate(z1, Hs, X, max(horizons)):
+            if step_i in horizons and step_i < T:
+                out[step_i][step_i:] = _recon(z).numpy()[: T - step_i]
+    vech_gru_forecast.last_history = history       # for the run log
+    return out
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# (ix) SPD-SRU: manifold-deep-learning baseline (Chakraborty et al.,
-# NeurIPS 2018 class). A recurrent model whose hidden state IS a bank of
-# SPD matrices: BiMap-style congruence transforms of the observed RCOV,
-# multi-timescale weighted Frechet-mean recurrence (Log-Euclidean metric,
-# where the weighted Frechet mean is the convex combination in log
-# space), and a congruence output map. Every intermediate quantity and
-# every forecast is PD by construction. Deliberately parsimonious, as
-# the class's own papers emphasize (~2k parameters here); trained on the
-# same QLIKE loss, splits, and recipe as the other learned models.
-# Revision baseline, disclosed as such.
+# SPD-SRU (Chakraborty et al. 2018): a recurrent model whose hidden state is
+# a bank of SPD matrices. Congruence transforms of the observed covariance,
+# weighted Frechet means at several memory lengths in the Log-Euclidean
+# metric (convex combinations in log space), and a congruence output map.
+# Every intermediate quantity and every forecast is positive definite.
 # ═══════════════════════════════════════════════════════════════════════════
 
 def _logm_sym(A: torch.Tensor) -> torch.Tensor:
@@ -542,7 +524,7 @@ class SPDSRU(nn.Module):
 
     def __init__(self, N: int, channels: int = 8, scales: int = 4):
         super().__init__()
-        self.N, self.C, self.K = N, channels, scales
+        self.N, self.K = N, scales
         eye = torch.eye(N, dtype=torch.float64)
         self.W1 = nn.Parameter(eye.repeat(channels, 1, 1)
                                + 0.01 * torch.randn(channels, N, N,
@@ -594,7 +576,8 @@ def spdsru_forecast(Sigmas: np.ndarray, fit_end: int, val_end: int,
     """Train and run the SPD-SRU baseline under the shared protocol:
     same splits, QLIKE loss, optimizer recipe, early stopping on
     validation QLIKE, and alignment convention as the other learned
-    models. Returns (forecasts, n_params)."""
+    models. Returns (forecasts, n_params); the training history of the
+    last call is left in spdsru_forecast.last_history."""
     torch.manual_seed(seed)
     np.random.seed(seed)
     T, N, _ = Sigmas.shape
@@ -607,8 +590,20 @@ def spdsru_forecast(Sigmas: np.ndarray, fit_end: int, val_end: int,
     from .state import qlike as qlike_t
     L = min(cfg.get("seq_len", 64), max(8, fit_end // 4))
     B = cfg.get("batch_size", 16)
-    steps_per_epoch = cfg.get("spdsru_steps_per_epoch", 4)
+    # The filter's schedule: the same number of updates per epoch, LR
+    # warmup, ReduceLROnPlateau and the iterated endpoint loss terms at
+    # cfg['horizons'].
+    hz_train = tuple(cfg.get("horizons", horizons))
+    max_h_tr = max(hz_train)
+    steps_per_epoch = max(1, (fit_end - L - max_h_tr) // (B * L // 4))
+    lr0 = cfg.get("lr", 3e-4)
+    plateau = torch.optim.lr_scheduler.ReduceLROnPlateau(
+        opt, mode="min", factor=cfg.get("lr_plateau_factor", 0.5),
+        patience=cfg.get("lr_plateau_patience", 4),
+        min_lr=cfg.get("lr_min", 1e-5))
+    warmup = cfg.get("warmup_epochs", 0)
     best_val, best_state, patience = np.inf, None, 0
+    history = []
 
     @torch.no_grad()
     def _val_qlike():
@@ -622,16 +617,30 @@ def spdsru_forecast(Sigmas: np.ndarray, fit_end: int, val_end: int,
 
     for epoch in range(cfg.get("epochs", 80)):
         net.train()
+        if warmup and epoch < warmup:
+            for g in opt.param_groups:
+                g["lr"] = lr0 * (epoch + 1) / warmup
         for _ in range(steps_per_epoch):
-            starts = np.random.randint(1, fit_end - L - 1, size=B)
+            starts = np.random.randint(1, fit_end - L - 1 - max_h_tr, size=B)
             M = net.init_state(Sig[starts - 1])           # (B, C, K, N, N)
             losses = []
-            for i in range(L):
+            for i in range(L - 1):
                 obs = Sig[starts + i]
                 M, H = net.step(M, obs)
                 tgt = Sig[starts + i + 1]
                 losses.append(qlike_t(H, tgt))
             loss = torch.stack(losses).mean()
+            # endpoint terms, as in ngf.model.sequence_loss: iterate from
+            # the last observation of the window, feeding the forecast
+            # back in, and score every training horizon
+            last = starts + L - 1
+            Mi, Hi = net.step(M, Sig[last])
+            for step_i in range(1, max_h_tr + 1):
+                if step_i in hz_train:
+                    loss = loss + qlike_t(
+                        Hi, Sig[last + step_i]).mean() / len(hz_train)
+                if step_i < max_h_tr:
+                    Mi, Hi = net.step(Mi, Hi)
             if torch.isfinite(loss):
                 opt.zero_grad()
                 loss.backward()
@@ -640,6 +649,10 @@ def spdsru_forecast(Sigmas: np.ndarray, fit_end: int, val_end: int,
                 opt.step()
         net.eval()
         vl = _val_qlike()
+        if epoch >= warmup:
+            plateau.step(vl)
+        history.append({"epoch": epoch, "val_qlike": vl,
+                        "lr": opt.param_groups[0]["lr"]})
         if vl < best_val - 1e-5:
             best_val, patience = vl, 0
             best_state = {k: v.clone() for k, v in net.state_dict().items()}
@@ -664,9 +677,13 @@ def spdsru_forecast(Sigmas: np.ndarray, fit_end: int, val_end: int,
                     Mi, Hi = net.step(Mi, Hi)
                     if hh in horizons and t + hh < T:
                         out[hh][t + hh] = Hi[0].numpy()
+    spdsru_forecast.last_history = history         # for the run log
     return out, n_params
-# shrinkage of the unconditional correlation target (Engle-Ledoit-Wolf).
-# Revision baseline (paper Sec. VI-D), run under the unchanged protocol.
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Analytical nonlinear shrinkage (Ledoit and Wolf 2020), the correlation
+# target of DCC-NL
 # ═══════════════════════════════════════════════════════════════════════════
 
 def analytical_nonlinear_shrinkage(X: np.ndarray) -> np.ndarray:
@@ -715,24 +732,21 @@ def dcc_nl_forecast(returns: np.ndarray, fit_end: int,
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# (viii) GROUSE / PETRELS: hand-specified online subspace trackers slotted
-# into the same rank-k-plus-diagonal reconstruction as NGF.
+# GROUSE and PETRELS: online subspace trackers embedded in the filter's
+# rank-k-plus-diagonal reconstruction.
 #
-# Per observed block, the tracker consumes the block's pseudo-observation
-# vectors v_i = sqrt(w_i) V_i (scaled eigenvectors of Sigma_obs_t, so that
-# sum_i v_i v_i^T = Sigma_obs_t exactly) and updates its subspace U_t.
-# The forecast reconstructs inside the state family:
+# For every block the tracker consumes the pseudo-observations
+# v_i = sqrt(w_i) V_i (scaled eigenvectors of the observed covariance, so
+# that sum_i v_i v_i^T equals it) and updates its subspace U_t. The forecast
+# is
 #
-#     Sigma_hat(t+h | t) = U_t B_t U_t^T + diag(resid),
-#     B_t = U_t^T Sbar_t U_t,   resid = diag(Sbar_t - U_t B_t U_t^T)+,
+#     U_t B_t U_t^T + diag(resid),   B_t = U_t^T Sbar_t U_t,
+#     resid = diag(Sbar_t - U_t B_t U_t^T)+,
 #
-# with Sbar_t the EWMA-smoothed RCOV (same lambda as the EWMA baseline).
-# This makes the comparison a controlled one: the magnitude smoothing is
-# EWMA's, the reconstruction family is NGF's, and the ONLY moving part is
-# who supplies the subspace dynamics — a hand-specified tracker here, the
-# learned tangent-space transition in NGF. Tracker hyperparameters (GROUSE
-# step size / PETRELS forgetting factor) are selected on the validation
-# region only, by mean h=1 QLIKE, then frozen (paper protocol).
+# with Sbar_t the EWMA of the observed covariance, so that the tracker
+# supplies only the subspace. The step size of GROUSE and the forgetting
+# factor of PETRELS are selected on the validation sample by the mean QLIKE
+# at h = 1.
 # ═══════════════════════════════════════════════════════════════════════════
 
 def _block_pseudo_obs(S: np.ndarray) -> np.ndarray:
@@ -783,20 +797,14 @@ def _qr_orth(U: np.ndarray) -> np.ndarray:
 
 
 def _tracker_run(Sigmas: np.ndarray, k: int, method: str, param: float,
-                 ewma_lam: float, horizons,
-                 collect_subspaces: bool = False):
-    """Run one tracker over the full series; shared alignment convention.
-    With collect_subspaces=True, also returns U_hist of shape (T, N, k):
-    U_hist[t] is the tracked subspace known after processing block t
-    (post-orthonormalization) — the same causality convention as the
-    filtered/raw subspaces in the readout comparison."""
+                 ewma_lam: float, horizons):
+    """Run one tracker over the whole series, in the shared alignment."""
     T, N, _ = Sigmas.shape
     out = _empty(T, N, horizons)
-    w0, V0 = np.linalg.eigh(Sigmas[0])
+    _, V0 = np.linalg.eigh(Sigmas[0])
     U = V0[:, ::-1][:, :k].copy()
     R = _petrels_state(N, k) if method == "petrels" else None
     Sbar = Sigmas[0].copy()
-    U_hist = np.empty((T, N, k)) if collect_subspaces else None
     for t in range(T - 1):
         obs = _block_pseudo_obs(Sigmas[t])
         for i in range(N):
@@ -806,8 +814,6 @@ def _tracker_run(Sigmas: np.ndarray, k: int, method: str, param: float,
             else:
                 U, R = _petrels_step(U, R, v, param)
         U = _qr_orth(U)
-        if collect_subspaces:
-            U_hist[t] = U
         Sbar = ewma_lam * Sbar + (1 - ewma_lam) * Sigmas[t]
         B = U.T @ Sbar @ U
         low = U @ B @ U.T
@@ -816,16 +822,12 @@ def _tracker_run(Sigmas: np.ndarray, k: int, method: str, param: float,
         for h in horizons:                  # flat term structure, like EWMA
             if t + h < T:
                 out[h][t + h] = H
-    if collect_subspaces:
-        U_hist[T - 1] = U
-        return out, U_hist
     return out
 
 
 def subspace_tracker_forecast(Sigmas: np.ndarray, k: int, fit_end: int,
                               val_end: int, method: str,
-                              ewma_lam: float = 0.94,
-                              param_grid=None,
+                              ewma_lam: float, param_grid,
                               horizons=(1, 5)) -> tuple[dict, float]:
     """GROUSE ("grouse") or PETRELS ("petrels") baseline. The tracker
     hyperparameter (step size / forgetting factor) is selected on the
@@ -833,9 +835,6 @@ def subspace_tracker_forecast(Sigmas: np.ndarray, k: int, fit_end: int,
     selected recursion's forecasts are returned for the full series.
     Returns (forecasts, selected_param)."""
     from .evaluation import qlike_series
-    if param_grid is None:
-        param_grid = ([0.003, 0.01, 0.03, 0.1, 0.3] if method == "grouse"
-                      else [0.90, 0.95, 0.98, 0.995])
     val_idx = np.arange(fit_end, val_end)
     best_param, best_loss, best_fc = None, np.inf, None
     for param in param_grid:

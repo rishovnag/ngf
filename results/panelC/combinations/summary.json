@@ -1,0 +1,23 @@
+{
+  "run": "results/panelC/seasonal",
+  "test_blocks": 2730,
+  "integrity_max_abs_diff": 0.00010048242984339595,
+  "diurnal_lambda": {
+    "1": 0.95,
+    "5": 0.97
+  },
+  "headline": {
+    "1": {
+      "best_series": "NGF (seasonal) + SPD-SRU (seasonal) + EWMA",
+      "best_qlike": 32.82097760217982,
+      "ewma": 35.45045052133648,
+      "diurnal_ewma": 33.78623240869927
+    },
+    "5": {
+      "best_series": "diurnal EWMA(second rate) + EWMA",
+      "best_qlike": 34.580661075231255,
+      "ewma": 36.75076987434022,
+      "diurnal_ewma": 35.225548007354014
+    }
+  }
+}

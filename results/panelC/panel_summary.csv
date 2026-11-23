@@ -1,0 +1,2 @@
+assets,sample_start,sample_end,trading_sessions,blocks_per_session,total_observations,estimator,corporate_action_flags
+30,2015-02-02,2026-04-07,2730,5,13650,"subsampled, 5-min grid",6

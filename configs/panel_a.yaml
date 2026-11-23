@@ -1,0 +1,22 @@
+# Panel A: 15 large-capitalization NSE names in five sector groups
+# (financials, information technology, energy and materials, consumer,
+# automobiles and industrials). These are the defaults of ngf/config.py,
+# written out; models are fitted to the original covariance.
+stock_list:
+  - HDFCBANK
+  - ICICIBANK
+  - SBIN
+  - KOTAKBANK
+  - TCS
+  - INFY
+  - HCLTECH
+  - RELIANCE
+  - ONGC
+  - TATASTEEL
+  - HINDUNILVR
+  - ITC
+  - ASIANPAINT
+  - MARUTI
+  - LT
+results_dir: results/panelA
+rcov_store: results/panelA/rcov_store.npz

@@ -1,21 +1,21 @@
-"""The Neural Geodesic Filter (NGF).
+"""The factor-subspace filter (NGF; Section 3.3 of the paper).
 
-A recurrent state-space model whose latent state lives on
-Gr(N, k) x R^k x R^N (factor subspace, log eigenvalues, log idiosyncratic
-variances).
+A recurrent state-space model whose state lives on
+Gr(N, k) x R^k x R^N (factor subspace, log factor variances, log
+idiosyncratic variances).
 
-Predict step: a GRU consumes gauge-invariant trajectory features and emits
-  (i) a raw ambient matrix W_t projected to the horizontal space at U_t and
-      retracted by the Grassmann exponential map -> U_{t+1|t},
-  (ii) additive drifts for lambda and d in log space.
-Update step: the observation is decomposed by Pi (detached), gauge-aligned
-by orthogonal Procrustes, and fused along the connecting geodesic with a
-learned gain alpha in (0,1)^3 emitted by a gain network reading the hidden
-state and the innovation magnitudes.
+Prediction: a GRU reads rotation-invariant features of the state
+trajectory and emits
+  (i) an ambient matrix W_t, projected to the horizontal space at U_t and
+      mapped by the Grassmann exponential -> U_{t+1|t},
+  (ii) additive drifts of lambda and d.
+Update: the observation is mapped to state coordinates by Pi_k, aligned
+by orthogonal Procrustes, and combined with the prediction along the
+connecting geodesic with gains alpha in (0,1)^3 from a network that reads
+the hidden state and the magnitudes of the three innovations.
 
-Zero-initialized heads and gain-logit make the *untrained* filter a
-geodesic random walk / observation interpolation with alpha = 1/2 — the
-stability prior of Sec. IV-E.
+The output layers are initialized at zero, so that before estimation the
+filter is a geodesic random walk with gains of one half.
 """
 from __future__ import annotations
 
@@ -44,11 +44,9 @@ class NGF(nn.Module):
         # phi_t = [theta (k), cos theta (k), ||theta|| (1),
         #          dlam (k), dd (N), lam (k), d (N), x (n_exog)]
         self.feat_dim = 4 * k + 2 * N + 1 + n_exog
-        # Input normalization (recipe v2): the raw features mix scales
-        # (angles ~1e-2, log-eigenvalues ~-10); LayerNorm conditions the
-        # GRU input without touching the state-space geometry.
-        self.feat_norm = (nn.LayerNorm(self.feat_dim)
-                          if cfg.get("feature_norm", True) else nn.Identity())
+        # the features mix scales (angles of order 1e-2, log variances of
+        # order -10); the normalization conditions the GRU input
+        self.feat_norm = nn.LayerNorm(self.feat_dim)
         self.gru = nn.GRUCell(self.feat_dim, H)
         self.head_W = _zero_linear(H, N * k)
         self.head_dlam = _zero_linear(H, k)
@@ -58,9 +56,8 @@ class NGF(nn.Module):
             nn.Linear(H + 3, gh), nn.Tanh(), _zero_linear(gh, 3))
         lo, hi = cfg["gain_clamp"]
         self.gain_lo, self.gain_hi = float(lo), float(hi)
-        self.fixed_gain = cfg.get("fixed_gain")
 
-    # ── Gauge-invariant trajectory features (Eq. 6) ──────────────────────
+    # ── Rotation-invariant features of the trajectory ───────────────────
     def features(self, prev: State, cur: State, x: torch.Tensor) -> torch.Tensor:
         th = principal_angles(prev.U, cur.U)                     # (B, k)
         phi = torch.cat([
@@ -69,7 +66,7 @@ class NGF(nn.Module):
         ], dim=-1)
         return self.feat_norm(phi)
 
-    # ── Predict (Eqs. 7-8) ───────────────────────────────────────────────
+    # ── Prediction (equation (6) of the paper) ───────────────────────────
     def predict(self, cur: State, h: torch.Tensor) -> State:
         B = h.shape[0]
         W = self.head_W(h).view(B, self.N, self.k)
@@ -79,7 +76,7 @@ class NGF(nn.Module):
                      lam=cur.lam + self.head_dlam(h),
                      d=cur.d + self.head_dd(h))
 
-    # ── Update (Eqs. 9-11) ───────────────────────────────────────────────
+    # ── Update (equation (7) of the paper) ───────────────────────────────
     def update(self, pred: State, obs: State, h: torch.Tensor) -> tuple[State, torch.Tensor]:
         U_obs = procrustes_align(obs.U, pred.U)                  # gauge fix
         iota = torch.stack([
@@ -87,11 +84,8 @@ class NGF(nn.Module):
             (obs.lam - pred.lam).abs().mean(-1),
             (obs.d - pred.d).abs().mean(-1),
         ], dim=-1)                                               # (B, 3)
-        if self.fixed_gain is not None:
-            alpha = torch.full_like(iota, float(self.fixed_gain))
-        else:
-            alpha = torch.sigmoid(self.gain_mlp(torch.cat([h, iota], -1)))
-            alpha = alpha.clamp(self.gain_lo, self.gain_hi)
+        alpha = torch.sigmoid(self.gain_mlp(torch.cat([h, iota], -1)))
+        alpha = alpha.clamp(self.gain_lo, self.gain_hi)
         aU = alpha[:, 0].view(-1, 1, 1)
         Delta = grassmann_log(pred.U, U_obs)
         U_post = grassmann_exp(pred.U, aU * Delta)
@@ -112,10 +106,9 @@ class NGF(nn.Module):
 
     # ── Filter a batch of sequences (teacher-forced on observations) ─────
     def forward(self, obs_seq: list[State], x_seq: torch.Tensor,
-                horizons: list[int] | None = None,
-                obs_future: list[State] | None = None):
+                horizons: list[int] | None = None):
         """obs_seq: list of T observation States, each batched (B, ...);
-        x_seq: (B, T, n_exog). Returns mean one-step QLIKE-ready forecasts.
+        x_seq: (B, T, n_exog).
 
         Output: dict with 'forecasts' (list of predicted States for
         t = 2..T-1 aligned to obs t), 'gains', and iterated multi-horizon
@@ -149,7 +142,7 @@ class NGF(nn.Module):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# Losses over a filtered sequence (Eq. 12)
+# Loss over a filtered sequence
 # ═══════════════════════════════════════════════════════════════════════════
 
 def sequence_loss(model: NGF, obs_seq, x_seq, Sigma_obs, horizons,
@@ -180,10 +173,10 @@ def sequence_loss(model: NGF, obs_seq, x_seq, Sigma_obs, horizons,
 @torch.no_grad()
 def filter_series(model: NGF, Sigma_series: torch.Tensor, exog: torch.Tensor,
                   cfg: dict, horizons=(1, 5)):
-    """Run the filter across an entire (T, N, N) series. Returns one-step
-    forecasts (T-2, N, N) aligned to observations t = 2..T-1, gains,
-    filtered states, geodesic subspace velocity, projection-residual
-    inputs, and iterated h-step forecasts issued at every t.
+    """Run the filter across an entire (T, N, N) series. Returns the
+    one-step forecasts (T-2, N, N) of blocks t = 2..T-1 and the iterated
+    h-step forecasts issued at every t: iterated[h][t + h] is the forecast
+    of block t + h that uses observations through block t only.
     """
     model.eval()
     T = Sigma_series.shape[0]
@@ -193,27 +186,26 @@ def filter_series(model: NGF, Sigma_series: torch.Tensor, exog: torch.Tensor,
     dev = Sigma_series.device
     h = torch.zeros(1, cfg["gru_hidden"], device=dev, dtype=Sigma_series.dtype)
     prev, cur = obs[0], obs[1]
-    one_step, gains, vel, U_filt = [], [], [], [cur.U[0]]
+    one_step = []
     iterated = {hz: {} for hz in horizons}
     for t in range(1, T - 1):
         pred, post, h, alpha = model.step(prev, cur, exog[t: t + 1], h,
                                           obs[t + 1])
         one_step.append(reconstruct(pred)[0])
-        gains.append(alpha[0])
-        vel.append(grassmann_dist(cur.U, post.U)[0])
-        # iterated forecasts issued at time t (predict t+1 .. t+max_h)
-        ph, pprev, pcur = h, cur, post
-        for step_i in range(1, max(horizons) + 1):
-            p2, _, ph, _ = model.step(pprev, pcur, exog[t: t + 1], ph, None)
+        # iterated forecasts issued at time t (predict t+1 .. t+max_h).
+        # The h-step forecast of block t+h may use information through
+        # block t only, as every benchmark does and as sequence_loss trains
+        # it: `pred` is the first predict step from the filtered state at
+        # t, and the remaining h-1 steps iterate from it.
+        if 1 in horizons:
+            iterated[1][t + 1] = one_step[-1]
+        ph, pprev, pcur = h, cur, pred
+        for step_i in range(2, max(horizons) + 1):
+            p2, _, ph, _ = model.step(pprev, pcur, exog[t: t + 1], ph,
+                                      None)
             pprev, pcur = pcur, p2
             if step_i in horizons and t + step_i <= T - 1:
                 iterated[step_i][t + step_i] = reconstruct(p2)[0]
         prev, cur = cur, post
-        U_filt.append(post.U[0])
-    return {
-        "one_step": torch.stack(one_step),          # forecast of t=2..T-1
-        "gains": torch.stack(gains),
-        "velocity": torch.stack(vel),
-        "U_filtered": torch.stack(U_filt),
-        "iterated": iterated,
-    }
+    return {"one_step": torch.stack(one_step),      # forecasts of t = 2..T-1
+            "iterated": iterated}

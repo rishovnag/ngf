@@ -4,8 +4,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ngf"
-version = "2.0.0"
-description = "Neural Geodesic Filter: a learned factor-subspace filter, the rank-truncation benchmark, and forecast combination for realized covariance (Stage-1 package; Stage 3 lives in ngf2/)"
+version = "3.0.0"
+description = "Forecasting intraday realized covariance: seasonal adjustment, forecast combination, and learned manifold filters"
+readme = "README.md"
 authors = [
   { name = "Rishov Nag" },
   { name = "Sankhayan Choudhury" },
@@ -16,18 +17,16 @@ dependencies = [
     "numpy>=1.24",
     "pandas>=2.0",
     "scipy>=1.10",
-    "scikit-learn>=1.3",
     "torch>=2.0",
     "PyYAML>=6.0",
-    "tqdm>=4.65",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=7.0", "matplotlib>=3.7"]
+dev = ["pytest>=7.0"]
+paper = ["matplotlib>=3.7"]
 
 [tool.setuptools.packages.find]
 include = ["ngf*"]
-exclude = ["ngf2*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

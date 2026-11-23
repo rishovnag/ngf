@@ -1,0 +1,18 @@
+{
+  "estimator": "subsampled",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "controls_only": true,
+  "epochs_cap": 300,
+  "mean_test_qlike": {
+    "Euclidean vech-GRU h=1": 10.957107330765897,
+    "Euclidean vech-GRU h=5": 11.852677387545562
+  },
+  "spdsru_n_params": null,
+  "test_blocks": 2737
+}

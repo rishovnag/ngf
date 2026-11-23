@@ -1,0 +1,39 @@
+{
+  "variant": "NGF-FC",
+  "estimator": "subsampled",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "fuse_space": "linear",
+  "anchor_space": "linear",
+  "freeze_base": true,
+  "learned_gamma_per_seed": [
+    0.06595360992719561,
+    0.07440279017381371,
+    0.06527725452614658,
+    0.068514412852184,
+    0.06868007298511908
+  ],
+  "mean_beta_per_seed": [
+    0.5517805586901589,
+    0.5830854772150391,
+    0.5739819603034962,
+    0.5633909878174098,
+    0.5836113859428721
+  ],
+  "tau_activation_rate_per_seed": null,
+  "factor_coherence_auc": 0.7364160774097506,
+  "deseasonalize": true,
+  "phase_factors": [
+    2.275911158112827,
+    0.6146691085727974,
+    0.5344098664250057,
+    0.6412826628783947,
+    0.9329501570206514
+  ],
+  "test_blocks": 2737
+}

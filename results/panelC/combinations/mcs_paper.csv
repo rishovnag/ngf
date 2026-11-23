@@ -1,0 +1,473 @@
+design,horizon,window,series,kind,qlike,mcs_p,in_mcs
+individual,1,full,DCC-GARCH (seasonal),model,35.97626052844536,0.0,False
+individual,1,full,DCC-NL (seasonal),model,35.98035028114114,0.0,False
+individual,1,full,EWMA (seasonal),model,33.76859883603009,0.003,False
+individual,1,full,Euclidean vech-GRU (seasonal),model,37.394631920990626,0.0,False
+individual,1,full,Geodesic RW/drift (seasonal),model,63.455530919046154,0.0,False
+individual,1,full,HAR-DRD (seasonal),model,56.8888900264184,0.0,False
+individual,1,full,Ledoit-Wolf (seasonal),model,35.03652189576483,0.0,False
+individual,1,full,NGF (seasonal),model,35.751360049566216,0.0,False
+individual,1,full,PETRELS (seasonal),model,34.79105272551516,0.0,False
+individual,1,full,SPD-SRU (seasonal),model,33.36046864355602,0.52,True
+individual,1,full,"NGF-FC (frozen, seasonal)",reference,33.29083047537603,1.0,True
+individual,1,full,EWMA,anchor,35.45045052133648,0.0,False
+individual,1,full,diurnal EWMA,anchor,33.78623240869927,0.008,False
+individual,1,SP1,DCC-GARCH (seasonal),model,36.364523788257344,0.0,False
+individual,1,SP1,DCC-NL (seasonal),model,36.361364863308715,0.0,False
+individual,1,SP1,EWMA (seasonal),model,35.39548180223042,0.025,False
+individual,1,SP1,Euclidean vech-GRU (seasonal),model,37.867232920617894,0.0,False
+individual,1,SP1,Geodesic RW/drift (seasonal),model,64.1334950010576,0.0,False
+individual,1,SP1,HAR-DRD (seasonal),model,60.68846371040611,0.0,False
+individual,1,SP1,Ledoit-Wolf (seasonal),model,37.363749956768785,0.0,False
+individual,1,SP1,NGF (seasonal),model,36.64261955980836,0.0,False
+individual,1,SP1,PETRELS (seasonal),model,36.59871361465097,0.0,False
+individual,1,SP1,SPD-SRU (seasonal),model,34.615426439843915,0.797,True
+individual,1,SP1,"NGF-FC (frozen, seasonal)",reference,34.54176591517689,1.0,True
+individual,1,SP1,EWMA,anchor,36.81170367019577,0.0,False
+individual,1,SP1,diurnal EWMA,anchor,35.492294045501126,0.025,False
+individual,1,SP2,DCC-GARCH (seasonal),model,35.418274704925935,0.0,False
+individual,1,SP2,DCC-NL (seasonal),model,35.42746714235124,0.0,False
+individual,1,SP2,EWMA (seasonal),model,32.837938670708844,0.052,False
+individual,1,SP2,Euclidean vech-GRU (seasonal),model,37.224847830870345,0.0,False
+individual,1,SP2,Geodesic RW/drift (seasonal),model,64.66377161147044,0.0,False
+individual,1,SP2,HAR-DRD (seasonal),model,56.089344264482534,0.0,False
+individual,1,SP2,Ledoit-Wolf (seasonal),model,33.709864355071964,0.0,False
+individual,1,SP2,NGF (seasonal),model,35.42004151260033,0.0,False
+individual,1,SP2,PETRELS (seasonal),model,33.95895480518546,0.0,False
+individual,1,SP2,SPD-SRU (seasonal),model,32.611939391453014,0.811,True
+individual,1,SP2,"NGF-FC (frozen, seasonal)",reference,32.58872732100299,1.0,True
+individual,1,SP2,EWMA,anchor,34.843833263896904,0.0,False
+individual,1,SP2,diurnal EWMA,anchor,32.81723853754931,0.086,False
+individual,1,SP3,DCC-GARCH (seasonal),model,36.1459830921528,0.0,False
+individual,1,SP3,DCC-NL (seasonal),model,36.152218837763456,0.0,False
+individual,1,SP3,EWMA (seasonal),model,33.072376035151,0.061,False
+individual,1,SP3,Euclidean vech-GRU (seasonal),model,37.09181501148362,0.0,False
+individual,1,SP3,Geodesic RW/drift (seasonal),model,61.56932614461041,0.0,False
+individual,1,SP3,HAR-DRD (seasonal),model,53.888862104366545,0.0,False
+individual,1,SP3,Ledoit-Wolf (seasonal),model,34.03595137545373,0.003,False
+individual,1,SP3,NGF (seasonal),model,35.19141907628997,0.0,False
+individual,1,SP3,PETRELS (seasonal),model,33.81548975670904,0.0,False
+individual,1,SP3,SPD-SRU (seasonal),model,32.85404009937113,0.245,True
+individual,1,SP3,"NGF-FC (frozen, seasonal)",reference,32.74199818994821,1.0,True
+individual,1,SP3,EWMA,anchor,34.69581462991676,0.0,False
+individual,1,SP3,diurnal EWMA,anchor,33.04916464304738,0.09,False
+with combinations,1,full,DCC-GARCH (seasonal),model,35.97626052844536,0.0,False
+with combinations,1,full,DCC-NL (seasonal),model,35.98035028114114,0.0,False
+with combinations,1,full,EWMA (seasonal),model,33.76859883603009,0.0,False
+with combinations,1,full,Euclidean vech-GRU (seasonal),model,37.394631920990626,0.0,False
+with combinations,1,full,Geodesic RW/drift (seasonal),model,63.455530919046154,0.0,False
+with combinations,1,full,HAR-DRD (seasonal),model,56.8888900264184,0.0,False
+with combinations,1,full,Ledoit-Wolf (seasonal),model,35.03652189576483,0.0,False
+with combinations,1,full,NGF (seasonal),model,35.751360049566216,0.0,False
+with combinations,1,full,PETRELS (seasonal),model,34.79105272551516,0.0,False
+with combinations,1,full,SPD-SRU (seasonal),model,33.36046864355602,0.0,False
+with combinations,1,full,"NGF-FC (frozen, seasonal)",reference,33.29083047537603,0.0,False
+with combinations,1,full,EWMA,anchor,35.45045052133648,0.0,False
+with combinations,1,full,diurnal EWMA,anchor,33.78623240869927,0.0,False
+with combinations,1,full,DCC-GARCH (seasonal) + EWMA,two-way,34.05862245640726,0.0,False
+with combinations,1,full,DCC-GARCH (seasonal) + diurnal EWMA,two-way,33.56703977190881,0.0,False
+with combinations,1,full,DCC-NL (seasonal) + EWMA,two-way,34.05881796652569,0.0,False
+with combinations,1,full,DCC-NL (seasonal) + diurnal EWMA,two-way,33.56623333459661,0.0,False
+with combinations,1,full,EWMA (seasonal) + EWMA,two-way,33.50441160341083,0.0,False
+with combinations,1,full,EWMA (seasonal) + diurnal EWMA,two-way,33.77398668301528,0.0,False
+with combinations,1,full,Euclidean vech-GRU (seasonal) + EWMA,two-way,33.90429920544498,0.0,False
+with combinations,1,full,Euclidean vech-GRU (seasonal) + diurnal EWMA,two-way,33.33041877801817,0.0,False
+with combinations,1,full,GROUSE (seasonal) + EWMA,two-way,33.541400745811046,0.0,False
+with combinations,1,full,GROUSE (seasonal) + diurnal EWMA,two-way,33.49004078857373,0.0,False
+with combinations,1,full,Geodesic RW/drift (seasonal) + EWMA,two-way,34.763708714365386,0.0,False
+with combinations,1,full,Geodesic RW/drift (seasonal) + diurnal EWMA,two-way,33.0935054774729,0.026,False
+with combinations,1,full,HAR-DRD (seasonal) + EWMA,two-way,35.002465078803006,0.0,False
+with combinations,1,full,HAR-DRD (seasonal) + diurnal EWMA,two-way,33.77508093686903,0.0,False
+with combinations,1,full,Ledoit-Wolf (seasonal) + EWMA,two-way,33.7053213092135,0.0,False
+with combinations,1,full,Ledoit-Wolf (seasonal) + diurnal EWMA,two-way,33.700627665789916,0.0,False
+with combinations,1,full,NGF (seasonal) + EWMA,two-way,33.42546830833592,0.0,False
+with combinations,1,full,NGF (seasonal) + diurnal EWMA,two-way,33.227710523321825,0.0,False
+with combinations,1,full,PETRELS (seasonal) + EWMA,two-way,33.48324142132943,0.0,False
+with combinations,1,full,PETRELS (seasonal) + diurnal EWMA,two-way,33.53341576265901,0.0,False
+with combinations,1,full,SPD-SRU (seasonal) + EWMA,two-way,32.95619717569021,0.0,False
+with combinations,1,full,SPD-SRU (seasonal) + diurnal EWMA,two-way,33.14321062286389,0.0,False
+with combinations,1,full,EWMA + diurnal EWMA,two-way,33.51327329806211,0.0,False
+with combinations,1,full,Pi_3(EWMA) + EWMA,two-way,35.18508116547857,0.0,False
+with combinations,1,full,Pi_3(EWMA) + diurnal EWMA,two-way,33.32508353343822,0.0,False
+with combinations,1,full,EWMA(second rate) + EWMA,two-way,35.063288507718546,0.0,False
+with combinations,1,full,EWMA(second rate) + diurnal EWMA,two-way,33.26217281230567,0.0,False
+with combinations,1,full,diurnal EWMA(second rate) + EWMA,two-way,33.54683422979913,0.0,False
+with combinations,1,full,diurnal EWMA(second rate) + diurnal EWMA,two-way,33.63595863486222,0.0,False
+with combinations,1,full,NGF (seasonal) + Euclidean vech-GRU (seasonal) + EWMA,three-way,33.38538291065573,0.0,False
+with combinations,1,full,NGF (seasonal) + Euclidean vech-GRU (seasonal) + diurnal EWMA,three-way,33.17286454318177,0.0,False
+with combinations,1,full,NGF (seasonal) + SPD-SRU (seasonal) + EWMA,three-way,32.82097760217982,1.0,True
+with combinations,1,full,NGF (seasonal) + SPD-SRU (seasonal) + diurnal EWMA,three-way,32.98569550163142,0.025,False
+with combinations,1,SP1,DCC-GARCH (seasonal),model,36.364523788257344,0.0,False
+with combinations,1,SP1,DCC-NL (seasonal),model,36.361364863308715,0.0,False
+with combinations,1,SP1,EWMA (seasonal),model,35.39548180223042,0.0,False
+with combinations,1,SP1,Euclidean vech-GRU (seasonal),model,37.867232920617894,0.0,False
+with combinations,1,SP1,Geodesic RW/drift (seasonal),model,64.1334950010576,0.0,False
+with combinations,1,SP1,HAR-DRD (seasonal),model,60.68846371040611,0.0,False
+with combinations,1,SP1,Ledoit-Wolf (seasonal),model,37.363749956768785,0.0,False
+with combinations,1,SP1,NGF (seasonal),model,36.64261955980836,0.0,False
+with combinations,1,SP1,PETRELS (seasonal),model,36.59871361465097,0.0,False
+with combinations,1,SP1,SPD-SRU (seasonal),model,34.615426439843915,0.065,False
+with combinations,1,SP1,"NGF-FC (frozen, seasonal)",reference,34.54176591517689,0.0,False
+with combinations,1,SP1,EWMA,anchor,36.81170367019577,0.0,False
+with combinations,1,SP1,diurnal EWMA,anchor,35.492294045501126,0.001,False
+with combinations,1,SP1,DCC-GARCH (seasonal) + EWMA,two-way,35.097253965352,0.0,False
+with combinations,1,SP1,DCC-GARCH (seasonal) + diurnal EWMA,two-way,35.16660476955156,0.001,False
+with combinations,1,SP1,DCC-NL (seasonal) + EWMA,two-way,35.095592867876825,0.0,False
+with combinations,1,SP1,DCC-NL (seasonal) + diurnal EWMA,two-way,35.165621438917604,0.001,False
+with combinations,1,SP1,EWMA (seasonal) + EWMA,two-way,35.07039493343502,0.0,False
+with combinations,1,SP1,EWMA (seasonal) + diurnal EWMA,two-way,35.45848462387731,0.001,False
+with combinations,1,SP1,Euclidean vech-GRU (seasonal) + EWMA,two-way,34.88323577629077,0.003,False
+with combinations,1,SP1,Euclidean vech-GRU (seasonal) + diurnal EWMA,two-way,34.739271405693195,0.007,False
+with combinations,1,SP1,GROUSE (seasonal) + EWMA,two-way,35.06171921530969,0.001,False
+with combinations,1,SP1,GROUSE (seasonal) + diurnal EWMA,two-way,35.09373543098687,0.001,False
+with combinations,1,SP1,Geodesic RW/drift (seasonal) + EWMA,two-way,35.71983762419722,0.0,False
+with combinations,1,SP1,Geodesic RW/drift (seasonal) + diurnal EWMA,two-way,34.376124241714145,1.0,True
+with combinations,1,SP1,HAR-DRD (seasonal) + EWMA,two-way,36.42977513883761,0.0,False
+with combinations,1,SP1,HAR-DRD (seasonal) + diurnal EWMA,two-way,35.46592720504462,0.001,False
+with combinations,1,SP1,Ledoit-Wolf (seasonal) + EWMA,two-way,35.512876099571,0.001,False
+with combinations,1,SP1,Ledoit-Wolf (seasonal) + diurnal EWMA,two-way,35.45759280068916,0.003,False
+with combinations,1,SP1,NGF (seasonal) + EWMA,two-way,34.55888440253276,0.046,False
+with combinations,1,SP1,NGF (seasonal) + diurnal EWMA,two-way,34.66616130068136,0.015,False
+with combinations,1,SP1,PETRELS (seasonal) + EWMA,two-way,35.039198536976095,0.001,False
+with combinations,1,SP1,PETRELS (seasonal) + diurnal EWMA,two-way,35.187169949689704,0.001,False
+with combinations,1,SP1,SPD-SRU (seasonal) + EWMA,two-way,34.19874707386601,0.056,False
+with combinations,1,SP1,SPD-SRU (seasonal) + diurnal EWMA,two-way,34.52952350406251,0.056,False
+with combinations,1,SP1,EWMA + diurnal EWMA,two-way,35.13657100662393,0.001,False
+with combinations,1,SP1,Pi_3(EWMA) + EWMA,two-way,36.53793618177287,0.0,False
+with combinations,1,SP1,Pi_3(EWMA) + diurnal EWMA,two-way,34.92049329780587,0.009,False
+with combinations,1,SP1,EWMA(second rate) + EWMA,two-way,36.47948856821919,0.0,False
+with combinations,1,SP1,EWMA(second rate) + diurnal EWMA,two-way,34.70352171785688,0.004,False
+with combinations,1,SP1,diurnal EWMA(second rate) + EWMA,two-way,35.271531615595016,0.003,False
+with combinations,1,SP1,diurnal EWMA(second rate) + diurnal EWMA,two-way,35.36680838321401,0.021,False
+with combinations,1,SP1,NGF (seasonal) + Euclidean vech-GRU (seasonal) + EWMA,three-way,34.425445949906816,1.0,True
+with combinations,1,SP1,NGF (seasonal) + Euclidean vech-GRU (seasonal) + diurnal EWMA,three-way,34.569024284761056,0.022,False
+with combinations,1,SP1,NGF (seasonal) + SPD-SRU (seasonal) + EWMA,three-way,34.00346308253018,1.0,True
+with combinations,1,SP1,NGF (seasonal) + SPD-SRU (seasonal) + diurnal EWMA,three-way,34.307237723506155,0.113,True
+with combinations,1,SP2,DCC-GARCH (seasonal),model,35.418274704925935,0.0,False
+with combinations,1,SP2,DCC-NL (seasonal),model,35.42746714235124,0.0,False
+with combinations,1,SP2,EWMA (seasonal),model,32.837938670708844,0.0,False
+with combinations,1,SP2,Euclidean vech-GRU (seasonal),model,37.224847830870345,0.0,False
+with combinations,1,SP2,Geodesic RW/drift (seasonal),model,64.66377161147044,0.0,False
+with combinations,1,SP2,HAR-DRD (seasonal),model,56.089344264482534,0.0,False
+with combinations,1,SP2,Ledoit-Wolf (seasonal),model,33.709864355071964,0.0,False
+with combinations,1,SP2,NGF (seasonal),model,35.42004151260033,0.0,False
+with combinations,1,SP2,PETRELS (seasonal),model,33.95895480518546,0.0,False
+with combinations,1,SP2,SPD-SRU (seasonal),model,32.611939391453014,0.0,False
+with combinations,1,SP2,"NGF-FC (frozen, seasonal)",reference,32.58872732100299,0.0,False
+with combinations,1,SP2,EWMA,anchor,34.843833263896904,0.0,False
+with combinations,1,SP2,diurnal EWMA,anchor,32.81723853754931,0.0,False
+with combinations,1,SP2,DCC-GARCH (seasonal) + EWMA,two-way,33.491075375226664,0.0,False
+with combinations,1,SP2,DCC-GARCH (seasonal) + diurnal EWMA,two-way,32.68426629252118,0.0,False
+with combinations,1,SP2,DCC-NL (seasonal) + EWMA,two-way,33.49274280305464,0.0,False
+with combinations,1,SP2,DCC-NL (seasonal) + diurnal EWMA,two-way,32.68377027943749,0.0,False
+with combinations,1,SP2,EWMA (seasonal) + EWMA,two-way,32.65280169175845,0.0,False
+with combinations,1,SP2,EWMA (seasonal) + diurnal EWMA,two-way,32.815363505982745,0.0,False
+with combinations,1,SP2,Euclidean vech-GRU (seasonal) + EWMA,two-way,33.44277955899259,0.0,False
+with combinations,1,SP2,Euclidean vech-GRU (seasonal) + diurnal EWMA,two-way,32.56327010040954,0.0,False
+with combinations,1,SP2,GROUSE (seasonal) + EWMA,two-way,32.79753907319135,0.0,False
+with combinations,1,SP2,GROUSE (seasonal) + diurnal EWMA,two-way,32.59904827160358,0.002,False
+with combinations,1,SP2,Geodesic RW/drift (seasonal) + EWMA,two-way,34.362155221739826,0.0,False
+with combinations,1,SP2,Geodesic RW/drift (seasonal) + diurnal EWMA,two-way,32.37633080406147,0.052,False
+with combinations,1,SP2,HAR-DRD (seasonal) + EWMA,two-way,34.36361613584637,0.0,False
+with combinations,1,SP2,HAR-DRD (seasonal) + diurnal EWMA,two-way,32.81128407495895,0.0,False
+with combinations,1,SP2,Ledoit-Wolf (seasonal) + EWMA,two-way,32.79822994140783,0.0,False
+with combinations,1,SP2,Ledoit-Wolf (seasonal) + diurnal EWMA,two-way,32.710315919481914,0.0,False
+with combinations,1,SP2,NGF (seasonal) + EWMA,two-way,32.886834088008705,0.0,False
+with combinations,1,SP2,NGF (seasonal) + diurnal EWMA,two-way,32.423215307255425,0.003,False
+with combinations,1,SP2,PETRELS (seasonal) + EWMA,two-way,32.74541656693,0.0,False
+with combinations,1,SP2,PETRELS (seasonal) + diurnal EWMA,two-way,32.619312824026196,0.0,False
+with combinations,1,SP2,SPD-SRU (seasonal) + EWMA,two-way,32.273429163605115,0.027,False
+with combinations,1,SP2,SPD-SRU (seasonal) + diurnal EWMA,two-way,32.34252447410964,0.019,False
+with combinations,1,SP2,EWMA + diurnal EWMA,two-way,32.63428621620116,0.0,False
+with combinations,1,SP2,Pi_3(EWMA) + EWMA,two-way,34.59575199625011,0.0,False
+with combinations,1,SP2,Pi_3(EWMA) + diurnal EWMA,two-way,32.473816646423735,0.027,False
+with combinations,1,SP2,EWMA(second rate) + EWMA,two-way,34.429605465199025,0.0,False
+with combinations,1,SP2,EWMA(second rate) + diurnal EWMA,two-way,32.466024941829474,0.016,False
+with combinations,1,SP2,diurnal EWMA(second rate) + EWMA,two-way,32.63002217726651,0.0,False
+with combinations,1,SP2,diurnal EWMA(second rate) + diurnal EWMA,two-way,32.65730320013733,0.003,False
+with combinations,1,SP2,NGF (seasonal) + Euclidean vech-GRU (seasonal) + EWMA,three-way,32.88533481307802,0.0,False
+with combinations,1,SP2,NGF (seasonal) + Euclidean vech-GRU (seasonal) + diurnal EWMA,three-way,32.39939283821516,0.02,False
+with combinations,1,SP2,NGF (seasonal) + SPD-SRU (seasonal) + EWMA,three-way,32.18337248869985,1.0,True
+with combinations,1,SP2,NGF (seasonal) + SPD-SRU (seasonal) + diurnal EWMA,three-way,32.233377360340505,0.435,True
+with combinations,1,SP3,DCC-GARCH (seasonal),model,36.1459830921528,0.0,False
+with combinations,1,SP3,DCC-NL (seasonal),model,36.152218837763456,0.0,False
+with combinations,1,SP3,EWMA (seasonal),model,33.072376035151,0.0,False
+with combinations,1,SP3,Euclidean vech-GRU (seasonal),model,37.09181501148362,0.0,False
+with combinations,1,SP3,Geodesic RW/drift (seasonal),model,61.56932614461041,0.0,False
+with combinations,1,SP3,HAR-DRD (seasonal),model,53.888862104366545,0.0,False
+with combinations,1,SP3,Ledoit-Wolf (seasonal),model,34.03595137545373,0.0,False
+with combinations,1,SP3,NGF (seasonal),model,35.19141907628997,0.0,False
+with combinations,1,SP3,PETRELS (seasonal),model,33.81548975670904,0.0,False
+with combinations,1,SP3,SPD-SRU (seasonal),model,32.85404009937113,0.0,False
+with combinations,1,SP3,"NGF-FC (frozen, seasonal)",reference,32.74199818994821,0.0,False
+with combinations,1,SP3,EWMA,anchor,34.69581462991676,0.0,False
+with combinations,1,SP3,diurnal EWMA,anchor,33.04916464304738,0.0,False
+with combinations,1,SP3,DCC-GARCH (seasonal) + EWMA,two-way,33.5875380286431,0.0,False
+with combinations,1,SP3,DCC-GARCH (seasonal) + diurnal EWMA,two-way,32.85024825365369,0.008,False
+with combinations,1,SP3,DCC-NL (seasonal) + EWMA,two-way,33.588118228645605,0.0,False
+with combinations,1,SP3,DCC-NL (seasonal) + diurnal EWMA,two-way,32.84930828543476,0.009,False
+with combinations,1,SP3,EWMA (seasonal) + EWMA,two-way,32.79003818503902,0.0,False
+with combinations,1,SP3,EWMA (seasonal) + diurnal EWMA,two-way,33.0481119191858,0.0,False
+with combinations,1,SP3,Euclidean vech-GRU (seasonal) + EWMA,two-way,33.38688228105157,0.0,False
+with combinations,1,SP3,Euclidean vech-GRU (seasonal) + diurnal EWMA,two-way,32.68871482795178,0.004,False
+with combinations,1,SP3,GROUSE (seasonal) + EWMA,two-way,32.76494394893208,0.003,False
+with combinations,1,SP3,GROUSE (seasonal) + diurnal EWMA,two-way,32.77733866313075,0.021,False
+with combinations,1,SP3,Geodesic RW/drift (seasonal) + EWMA,two-way,34.209133297159134,0.0,False
+with combinations,1,SP3,Geodesic RW/drift (seasonal) + diurnal EWMA,two-way,32.5280613866431,0.028,False
+with combinations,1,SP3,HAR-DRD (seasonal) + EWMA,two-way,34.21400396172502,0.0,False
+with combinations,1,SP3,HAR-DRD (seasonal) + diurnal EWMA,two-way,33.048031530603524,0.001,False
+with combinations,1,SP3,Ledoit-Wolf (seasonal) + EWMA,two-way,32.80485788666169,0.021,False
+with combinations,1,SP3,Ledoit-Wolf (seasonal) + diurnal EWMA,two-way,32.93397427719868,0.021,False
+with combinations,1,SP3,NGF (seasonal) + EWMA,two-way,32.83068643446631,0.0,False
+with combinations,1,SP3,NGF (seasonal) + diurnal EWMA,two-way,32.59375496202868,0.021,False
+with combinations,1,SP3,PETRELS (seasonal) + EWMA,two-way,32.66510916008222,0.001,False
+with combinations,1,SP3,PETRELS (seasonal) + diurnal EWMA,two-way,32.79376451426113,0.014,False
+with combinations,1,SP3,SPD-SRU (seasonal) + EWMA,two-way,32.396415289599496,0.015,False
+with combinations,1,SP3,SPD-SRU (seasonal) + diurnal EWMA,two-way,32.55758389041953,0.013,False
+with combinations,1,SP3,EWMA + diurnal EWMA,two-way,32.768962671361244,0.001,False
+with combinations,1,SP3,Pi_3(EWMA) + EWMA,two-way,34.42155531841273,0.0,False
+with combinations,1,SP3,Pi_3(EWMA) + diurnal EWMA,two-way,32.58094065608504,0.031,False
+with combinations,1,SP3,EWMA(second rate) + EWMA,two-way,34.28077148973743,0.0,False
+with combinations,1,SP3,EWMA(second rate) + diurnal EWMA,two-way,32.616971777230646,0.021,False
+with combinations,1,SP3,diurnal EWMA(second rate) + EWMA,two-way,32.73894889653586,0.021,False
+with combinations,1,SP3,diurnal EWMA(second rate) + diurnal EWMA,two-way,32.883764321235326,0.031,False
+with combinations,1,SP3,NGF (seasonal) + Euclidean vech-GRU (seasonal) + EWMA,three-way,32.845367968982366,0.001,False
+with combinations,1,SP3,NGF (seasonal) + Euclidean vech-GRU (seasonal) + diurnal EWMA,three-way,32.55017650656907,0.028,False
+with combinations,1,SP3,NGF (seasonal) + SPD-SRU (seasonal) + EWMA,three-way,32.27609723530943,1.0,True
+with combinations,1,SP3,NGF (seasonal) + SPD-SRU (seasonal) + diurnal EWMA,three-way,32.41647142104758,0.054,False
+individual,5,full,DCC-GARCH (seasonal),model,37.49149076910635,0.0,False
+individual,5,full,DCC-NL (seasonal),model,37.49667703441427,0.0,False
+individual,5,full,EWMA (seasonal),model,35.57214940963553,0.0,False
+individual,5,full,Euclidean vech-GRU (seasonal),model,37.262014518549606,0.0,False
+individual,5,full,Geodesic RW/drift (seasonal),model,105.00777979818544,0.0,False
+individual,5,full,HAR-DRD (seasonal),model,59.21002991697645,0.0,False
+individual,5,full,Ledoit-Wolf (seasonal),model,35.692699612049736,0.034,False
+individual,5,full,NGF (seasonal),model,38.107376928184706,0.0,False
+individual,5,full,PETRELS (seasonal),model,36.5850780829386,0.0,False
+individual,5,full,SPD-SRU (seasonal),model,35.98562625845321,0.002,False
+individual,5,full,"NGF-FC (frozen, seasonal)",reference,35.227833085358284,0.993,True
+individual,5,full,EWMA,anchor,36.75076987434022,0.0,False
+individual,5,full,diurnal EWMA,anchor,35.225548007354014,1.0,True
+individual,5,SP1,DCC-GARCH (seasonal),model,38.69108486000964,0.0,False
+individual,5,SP1,DCC-NL (seasonal),model,38.68555345276073,0.0,False
+individual,5,SP1,EWMA (seasonal),model,38.18593747063848,0.151,True
+individual,5,SP1,Euclidean vech-GRU (seasonal),model,38.2013834760203,0.012,False
+individual,5,SP1,Geodesic RW/drift (seasonal),model,115.35799809676831,0.0,False
+individual,5,SP1,HAR-DRD (seasonal),model,66.4471833519843,0.0,False
+individual,5,SP1,Ledoit-Wolf (seasonal),model,38.42490900715241,1.0,True
+individual,5,SP1,NGF (seasonal),model,39.262025357133695,0.0,False
+individual,5,SP1,PETRELS (seasonal),model,39.45217652475186,0.0,False
+individual,5,SP1,SPD-SRU (seasonal),model,37.41168729353808,1.0,True
+individual,5,SP1,"NGF-FC (frozen, seasonal)",reference,37.102492395176526,1.0,True
+individual,5,SP1,EWMA,anchor,38.92388815165671,0.0,False
+individual,5,SP1,diurnal EWMA,anchor,37.86997342454397,1.0,True
+individual,5,SP2,DCC-GARCH (seasonal),model,36.348764764234815,0.0,False
+individual,5,SP2,DCC-NL (seasonal),model,36.360779373268585,0.0,False
+individual,5,SP2,EWMA (seasonal),model,34.05054362947875,0.001,False
+individual,5,SP2,Euclidean vech-GRU (seasonal),model,36.69122825291057,0.0,False
+individual,5,SP2,Geodesic RW/drift (seasonal),model,101.97303017329583,0.0,False
+individual,5,SP2,HAR-DRD (seasonal),model,57.02750653177649,0.0,False
+individual,5,SP2,Ledoit-Wolf (seasonal),model,34.09887733992463,0.017,False
+individual,5,SP2,NGF (seasonal),model,37.57672095065117,0.0,False
+individual,5,SP2,PETRELS (seasonal),model,35.14558345502805,0.0,False
+individual,5,SP2,SPD-SRU (seasonal),model,35.37775297360698,0.0,False
+individual,5,SP2,"NGF-FC (frozen, seasonal)",reference,34.179380999681776,0.062,False
+individual,5,SP2,EWMA,anchor,35.64046752247583,0.0,False
+individual,5,SP2,diurnal EWMA,anchor,33.70498335709236,1.0,True
+individual,5,SP3,DCC-GARCH (seasonal),model,37.43462268307461,0.0,False
+individual,5,SP3,DCC-NL (seasonal),model,37.44369827721349,0.0,False
+individual,5,SP3,EWMA (seasonal),model,34.47996712878937,0.0,False
+individual,5,SP3,Euclidean vech-GRU (seasonal),model,36.89343182671796,0.0,False
+individual,5,SP3,Geodesic RW/drift (seasonal),model,97.69231112449212,0.0,False
+individual,5,SP3,HAR-DRD (seasonal),model,54.15539986716859,0.0,False
+individual,5,SP3,Ledoit-Wolf (seasonal),model,34.55431248907218,0.051,False
+individual,5,SP3,NGF (seasonal),model,37.48338447676926,0.0,False
+individual,5,SP3,PETRELS (seasonal),model,35.157474269035866,0.0,False
+individual,5,SP3,SPD-SRU (seasonal),model,35.16743850821456,0.022,False
+individual,5,SP3,"NGF-FC (frozen, seasonal)",reference,34.40162586121657,0.315,True
+individual,5,SP3,EWMA,anchor,35.68795394888813,0.0,False
+individual,5,SP3,diurnal EWMA,anchor,34.1016872404257,1.0,True
+with combinations,5,full,DCC-GARCH (seasonal),model,37.49149076910635,0.0,False
+with combinations,5,full,DCC-NL (seasonal),model,37.49667703441427,0.0,False
+with combinations,5,full,EWMA (seasonal),model,35.57214940963553,0.0,False
+with combinations,5,full,Euclidean vech-GRU (seasonal),model,37.262014518549606,0.0,False
+with combinations,5,full,Geodesic RW/drift (seasonal),model,105.00777979818544,0.0,False
+with combinations,5,full,HAR-DRD (seasonal),model,59.21002991697645,0.0,False
+with combinations,5,full,Ledoit-Wolf (seasonal),model,35.692699612049736,0.0,False
+with combinations,5,full,NGF (seasonal),model,38.107376928184706,0.0,False
+with combinations,5,full,PETRELS (seasonal),model,36.5850780829386,0.0,False
+with combinations,5,full,SPD-SRU (seasonal),model,35.98562625845321,0.0,False
+with combinations,5,full,"NGF-FC (frozen, seasonal)",reference,35.227833085358284,0.0,False
+with combinations,5,full,EWMA,anchor,36.75076987434022,0.0,False
+with combinations,5,full,diurnal EWMA,anchor,35.225548007354014,0.0,False
+with combinations,5,full,DCC-GARCH (seasonal) + EWMA,two-way,35.36612144596676,0.0,False
+with combinations,5,full,DCC-GARCH (seasonal) + diurnal EWMA,two-way,35.06726114793774,0.018,False
+with combinations,5,full,DCC-NL (seasonal) + EWMA,two-way,35.365371030639345,0.0,False
+with combinations,5,full,DCC-NL (seasonal) + diurnal EWMA,two-way,35.066643503888685,0.018,False
+with combinations,5,full,EWMA (seasonal) + EWMA,two-way,35.22944456019326,0.0,False
+with combinations,5,full,EWMA (seasonal) + diurnal EWMA,two-way,35.218158558091275,0.0,False
+with combinations,5,full,Euclidean vech-GRU (seasonal) + EWMA,two-way,34.88942574922715,0.008,False
+with combinations,5,full,Euclidean vech-GRU (seasonal) + diurnal EWMA,two-way,34.629678459688726,0.081,False
+with combinations,5,full,GROUSE (seasonal) + EWMA,two-way,35.16413911745507,0.0,False
+with combinations,5,full,GROUSE (seasonal) + diurnal EWMA,two-way,35.0533130275473,0.042,False
+with combinations,5,full,Geodesic RW/drift (seasonal) + EWMA,two-way,36.20126840357863,0.0,False
+with combinations,5,full,Geodesic RW/drift (seasonal) + diurnal EWMA,two-way,35.09674934606161,0.003,False
+with combinations,5,full,HAR-DRD (seasonal) + EWMA,two-way,36.53382470052384,0.0,False
+with combinations,5,full,HAR-DRD (seasonal) + diurnal EWMA,two-way,35.225548007354014,0.0,False
+with combinations,5,full,Ledoit-Wolf (seasonal) + EWMA,two-way,34.844909832180186,0.068,False
+with combinations,5,full,Ledoit-Wolf (seasonal) + diurnal EWMA,two-way,35.16521139525904,0.002,False
+with combinations,5,full,NGF (seasonal) + EWMA,two-way,35.00241180700133,0.0,False
+with combinations,5,full,NGF (seasonal) + diurnal EWMA,two-way,34.69445604900355,0.068,False
+with combinations,5,full,PETRELS (seasonal) + EWMA,two-way,35.09913402178595,0.0,False
+with combinations,5,full,PETRELS (seasonal) + diurnal EWMA,two-way,35.055051708296894,0.048,False
+with combinations,5,full,SPD-SRU (seasonal) + EWMA,two-way,34.73435130963223,1.0,True
+with combinations,5,full,SPD-SRU (seasonal) + diurnal EWMA,two-way,34.717887807821235,0.081,False
+with combinations,5,full,EWMA + diurnal EWMA,two-way,34.93043562469162,0.0,False
+with combinations,5,full,Pi_3(EWMA) + EWMA,two-way,36.407976020960845,0.0,False
+with combinations,5,full,Pi_3(EWMA) + diurnal EWMA,two-way,34.77526217811184,0.165,True
+with combinations,5,full,EWMA(second rate) + EWMA,two-way,36.01493692488849,0.0,False
+with combinations,5,full,EWMA(second rate) + diurnal EWMA,two-way,34.80109544671555,0.042,False
+with combinations,5,full,diurnal EWMA(second rate) + EWMA,two-way,34.580661075231255,1.0,True
+with combinations,5,full,diurnal EWMA(second rate) + diurnal EWMA,two-way,35.00815512094109,0.048,False
+with combinations,5,full,NGF (seasonal) + Euclidean vech-GRU (seasonal) + EWMA,three-way,34.81759440809135,1.0,True
+with combinations,5,full,NGF (seasonal) + Euclidean vech-GRU (seasonal) + diurnal EWMA,three-way,34.59488247179084,1.0,True
+with combinations,5,full,NGF (seasonal) + SPD-SRU (seasonal) + EWMA,three-way,34.74765465528983,1.0,True
+with combinations,5,full,NGF (seasonal) + SPD-SRU (seasonal) + diurnal EWMA,three-way,34.6827782509755,1.0,True
+with combinations,5,SP1,DCC-GARCH (seasonal),model,38.69108486000964,0.0,False
+with combinations,5,SP1,DCC-NL (seasonal),model,38.68555345276073,0.0,False
+with combinations,5,SP1,EWMA (seasonal),model,38.18593747063848,0.005,False
+with combinations,5,SP1,Euclidean vech-GRU (seasonal),model,38.2013834760203,0.0,False
+with combinations,5,SP1,Geodesic RW/drift (seasonal),model,115.35799809676831,0.0,False
+with combinations,5,SP1,HAR-DRD (seasonal),model,66.4471833519843,0.0,False
+with combinations,5,SP1,Ledoit-Wolf (seasonal),model,38.42490900715241,0.001,False
+with combinations,5,SP1,NGF (seasonal),model,39.262025357133695,0.0,False
+with combinations,5,SP1,PETRELS (seasonal),model,39.45217652475186,0.0,False
+with combinations,5,SP1,SPD-SRU (seasonal),model,37.41168729353808,0.018,False
+with combinations,5,SP1,"NGF-FC (frozen, seasonal)",reference,37.102492395176526,1.0,True
+with combinations,5,SP1,EWMA,anchor,38.92388815165671,0.0,False
+with combinations,5,SP1,diurnal EWMA,anchor,37.86997342454397,0.102,True
+with combinations,5,SP1,DCC-GARCH (seasonal) + EWMA,two-way,37.29799836457143,0.019,False
+with combinations,5,SP1,DCC-GARCH (seasonal) + diurnal EWMA,two-way,37.67188599513886,1.0,True
+with combinations,5,SP1,DCC-NL (seasonal) + EWMA,two-way,37.29527627715408,0.019,False
+with combinations,5,SP1,DCC-NL (seasonal) + diurnal EWMA,two-way,37.671216928690185,1.0,True
+with combinations,5,SP1,EWMA (seasonal) + EWMA,two-way,37.70580234949066,0.02,False
+with combinations,5,SP1,EWMA (seasonal) + diurnal EWMA,two-way,37.84906561215302,0.048,False
+with combinations,5,SP1,Euclidean vech-GRU (seasonal) + EWMA,two-way,36.54565794805036,1.0,True
+with combinations,5,SP1,Euclidean vech-GRU (seasonal) + diurnal EWMA,two-way,36.88220273164767,1.0,True
+with combinations,5,SP1,GROUSE (seasonal) + EWMA,two-way,37.61274853929791,0.002,False
+with combinations,5,SP1,GROUSE (seasonal) + diurnal EWMA,two-way,37.66971923234276,1.0,True
+with combinations,5,SP1,Geodesic RW/drift (seasonal) + EWMA,two-way,38.27726670066036,0.0,False
+with combinations,5,SP1,Geodesic RW/drift (seasonal) + diurnal EWMA,two-way,37.63911062640333,1.0,True
+with combinations,5,SP1,HAR-DRD (seasonal) + EWMA,two-way,38.95619631252059,0.0,False
+with combinations,5,SP1,HAR-DRD (seasonal) + diurnal EWMA,two-way,37.86997342454397,1.0,True
+with combinations,5,SP1,Ledoit-Wolf (seasonal) + EWMA,two-way,37.30557292905397,1.0,True
+with combinations,5,SP1,Ledoit-Wolf (seasonal) + diurnal EWMA,two-way,37.786799571829434,1.0,True
+with combinations,5,SP1,NGF (seasonal) + EWMA,two-way,36.862220951172255,0.0,False
+with combinations,5,SP1,NGF (seasonal) + diurnal EWMA,two-way,37.047165652948586,1.0,True
+with combinations,5,SP1,PETRELS (seasonal) + EWMA,two-way,37.54950045747273,0.002,False
+with combinations,5,SP1,PETRELS (seasonal) + diurnal EWMA,two-way,37.67549770234594,1.0,True
+with combinations,5,SP1,SPD-SRU (seasonal) + EWMA,two-way,36.6334471702155,1.0,True
+with combinations,5,SP1,SPD-SRU (seasonal) + diurnal EWMA,two-way,37.10406603380799,1.0,True
+with combinations,5,SP1,EWMA + diurnal EWMA,two-way,37.429247315425314,0.018,False
+with combinations,5,SP1,Pi_3(EWMA) + EWMA,two-way,38.59533483968177,0.0,False
+with combinations,5,SP1,Pi_3(EWMA) + diurnal EWMA,two-way,37.28068444127202,1.0,True
+with combinations,5,SP1,EWMA(second rate) + EWMA,two-way,38.03583678591972,0.001,False
+with combinations,5,SP1,EWMA(second rate) + diurnal EWMA,two-way,37.245683252596876,1.0,True
+with combinations,5,SP1,diurnal EWMA(second rate) + EWMA,two-way,36.87534682499096,1.0,True
+with combinations,5,SP1,diurnal EWMA(second rate) + diurnal EWMA,two-way,37.52523814862569,1.0,True
+with combinations,5,SP1,NGF (seasonal) + Euclidean vech-GRU (seasonal) + EWMA,three-way,36.51615637173054,1.0,True
+with combinations,5,SP1,NGF (seasonal) + Euclidean vech-GRU (seasonal) + diurnal EWMA,three-way,36.84084712123603,1.0,True
+with combinations,5,SP1,NGF (seasonal) + SPD-SRU (seasonal) + EWMA,three-way,36.6361347464624,1.0,True
+with combinations,5,SP1,NGF (seasonal) + SPD-SRU (seasonal) + diurnal EWMA,three-way,37.05669169717569,1.0,True
+with combinations,5,SP2,DCC-GARCH (seasonal),model,36.348764764234815,0.0,False
+with combinations,5,SP2,DCC-NL (seasonal),model,36.360779373268585,0.0,False
+with combinations,5,SP2,EWMA (seasonal),model,34.05054362947875,0.0,False
+with combinations,5,SP2,Euclidean vech-GRU (seasonal),model,36.69122825291057,0.0,False
+with combinations,5,SP2,Geodesic RW/drift (seasonal),model,101.97303017329583,0.0,False
+with combinations,5,SP2,HAR-DRD (seasonal),model,57.02750653177649,0.0,False
+with combinations,5,SP2,Ledoit-Wolf (seasonal),model,34.09887733992463,0.0,False
+with combinations,5,SP2,NGF (seasonal),model,37.57672095065117,0.0,False
+with combinations,5,SP2,PETRELS (seasonal),model,35.14558345502805,0.0,False
+with combinations,5,SP2,SPD-SRU (seasonal),model,35.37775297360698,0.0,False
+with combinations,5,SP2,"NGF-FC (frozen, seasonal)",reference,34.179380999681776,0.0,False
+with combinations,5,SP2,EWMA,anchor,35.64046752247583,0.0,False
+with combinations,5,SP2,diurnal EWMA,anchor,33.70498335709236,0.03,False
+with combinations,5,SP2,DCC-GARCH (seasonal) + EWMA,two-way,34.32690771728328,0.0,False
+with combinations,5,SP2,DCC-GARCH (seasonal) + diurnal EWMA,two-way,33.62306070261917,0.049,False
+with combinations,5,SP2,DCC-NL (seasonal) + EWMA,two-way,34.32779882649532,0.0,False
+with combinations,5,SP2,DCC-NL (seasonal) + diurnal EWMA,two-way,33.622753276320175,0.049,False
+with combinations,5,SP2,EWMA (seasonal) + EWMA,two-way,33.83406431726435,0.0,False
+with combinations,5,SP2,EWMA (seasonal) + diurnal EWMA,two-way,33.70114988459561,0.01,False
+with combinations,5,SP2,Euclidean vech-GRU (seasonal) + EWMA,two-way,34.02637215459615,0.01,False
+with combinations,5,SP2,Euclidean vech-GRU (seasonal) + diurnal EWMA,two-way,33.415088961923765,1.0,True
+with combinations,5,SP2,GROUSE (seasonal) + EWMA,two-way,33.85997363585331,0.0,False
+with combinations,5,SP2,GROUSE (seasonal) + diurnal EWMA,two-way,33.56055872499851,1.0,True
+with combinations,5,SP2,Geodesic RW/drift (seasonal) + EWMA,two-way,35.130027295788615,0.0,False
+with combinations,5,SP2,Geodesic RW/drift (seasonal) + diurnal EWMA,two-way,33.653827773967976,0.049,False
+with combinations,5,SP2,HAR-DRD (seasonal) + EWMA,two-way,35.31701794432234,0.0,False
+with combinations,5,SP2,HAR-DRD (seasonal) + diurnal EWMA,two-way,33.70498335709236,0.03,False
+with combinations,5,SP2,Ledoit-Wolf (seasonal) + EWMA,two-way,33.51421453580406,1.0,True
+with combinations,5,SP2,Ledoit-Wolf (seasonal) + diurnal EWMA,two-way,33.6646134087798,0.096,False
+with combinations,5,SP2,NGF (seasonal) + EWMA,two-way,34.07057307865585,0.0,False
+with combinations,5,SP2,NGF (seasonal) + diurnal EWMA,two-way,33.39163445092151,1.0,True
+with combinations,5,SP2,PETRELS (seasonal) + EWMA,two-way,33.830663949262934,0.0,False
+with combinations,5,SP2,PETRELS (seasonal) + diurnal EWMA,two-way,33.56619621521625,1.0,True
+with combinations,5,SP2,SPD-SRU (seasonal) + EWMA,two-way,33.844577839628585,1.0,True
+with combinations,5,SP2,SPD-SRU (seasonal) + diurnal EWMA,two-way,33.44667846954853,0.143,True
+with combinations,5,SP2,EWMA + diurnal EWMA,two-way,33.531891957500335,0.024,False
+with combinations,5,SP2,Pi_3(EWMA) + EWMA,two-way,35.32025431784787,0.0,False
+with combinations,5,SP2,Pi_3(EWMA) + diurnal EWMA,two-way,33.39506798396421,1.0,True
+with combinations,5,SP2,EWMA(second rate) + EWMA,two-way,35.01233267734788,0.0,False
+with combinations,5,SP2,EWMA(second rate) + diurnal EWMA,two-way,33.462286156196754,1.0,True
+with combinations,5,SP2,diurnal EWMA(second rate) + EWMA,two-way,33.359223530349574,1.0,True
+with combinations,5,SP2,diurnal EWMA(second rate) + diurnal EWMA,two-way,33.57719952468062,1.0,True
+with combinations,5,SP2,NGF (seasonal) + Euclidean vech-GRU (seasonal) + EWMA,three-way,33.946656834234,0.049,False
+with combinations,5,SP2,NGF (seasonal) + Euclidean vech-GRU (seasonal) + diurnal EWMA,three-way,33.377149376661045,1.0,True
+with combinations,5,SP2,NGF (seasonal) + SPD-SRU (seasonal) + EWMA,three-way,33.842267251718084,1.0,True
+with combinations,5,SP2,NGF (seasonal) + SPD-SRU (seasonal) + diurnal EWMA,three-way,33.383310138186886,1.0,True
+with combinations,5,SP3,DCC-GARCH (seasonal),model,37.43462268307461,0.0,False
+with combinations,5,SP3,DCC-NL (seasonal),model,37.44369827721349,0.0,False
+with combinations,5,SP3,EWMA (seasonal),model,34.47996712878937,0.0,False
+with combinations,5,SP3,Euclidean vech-GRU (seasonal),model,36.89343182671796,0.0,False
+with combinations,5,SP3,Geodesic RW/drift (seasonal),model,97.69231112449212,0.0,False
+with combinations,5,SP3,HAR-DRD (seasonal),model,54.15539986716859,0.0,False
+with combinations,5,SP3,Ledoit-Wolf (seasonal),model,34.55431248907218,0.001,False
+with combinations,5,SP3,NGF (seasonal),model,37.48338447676926,0.0,False
+with combinations,5,SP3,PETRELS (seasonal),model,35.157474269035866,0.0,False
+with combinations,5,SP3,SPD-SRU (seasonal),model,35.16743850821456,0.0,False
+with combinations,5,SP3,"NGF-FC (frozen, seasonal)",reference,34.40162586121657,0.0,False
+with combinations,5,SP3,EWMA,anchor,35.68795394888813,0.0,False
+with combinations,5,SP3,diurnal EWMA,anchor,34.1016872404257,0.001,False
+with combinations,5,SP3,DCC-GARCH (seasonal) + EWMA,two-way,34.473458256045575,0.0,False
+with combinations,5,SP3,DCC-GARCH (seasonal) + diurnal EWMA,two-way,33.9068367460552,0.001,False
+with combinations,5,SP3,DCC-NL (seasonal) + EWMA,two-way,34.473037988268636,0.0,False
+with combinations,5,SP3,DCC-NL (seasonal) + diurnal EWMA,two-way,33.90596030665569,0.001,False
+with combinations,5,SP3,EWMA (seasonal) + EWMA,two-way,34.14846701382478,0.0,False
+with combinations,5,SP3,EWMA (seasonal) + diurnal EWMA,two-way,34.104260177525184,0.001,False
+with combinations,5,SP3,Euclidean vech-GRU (seasonal) + EWMA,two-way,34.09624714503496,0.0,False
+with combinations,5,SP3,Euclidean vech-GRU (seasonal) + diurnal EWMA,two-way,33.59174368549475,1.0,True
+with combinations,5,SP3,GROUSE (seasonal) + EWMA,two-way,34.019695177214004,0.002,False
+with combinations,5,SP3,GROUSE (seasonal) + diurnal EWMA,two-way,33.929661125300626,0.012,False
+with combinations,5,SP3,Geodesic RW/drift (seasonal) + EWMA,two-way,35.19651121428691,0.0,False
+with combinations,5,SP3,Geodesic RW/drift (seasonal) + diurnal EWMA,two-way,33.99730963781351,0.003,False
+with combinations,5,SP3,HAR-DRD (seasonal) + EWMA,two-way,35.328259844728585,0.0,False
+with combinations,5,SP3,HAR-DRD (seasonal) + diurnal EWMA,two-way,34.1016872404257,0.001,False
+with combinations,5,SP3,Ledoit-Wolf (seasonal) + EWMA,two-way,33.71494203168252,0.244,True
+with combinations,5,SP3,Ledoit-Wolf (seasonal) + diurnal EWMA,two-way,34.04422120516789,0.001,False
+with combinations,5,SP3,NGF (seasonal) + EWMA,two-way,34.07444139117589,0.0,False
+with combinations,5,SP3,NGF (seasonal) + diurnal EWMA,two-way,33.64456804314058,0.014,False
+with combinations,5,SP3,PETRELS (seasonal) + EWMA,two-way,33.9172376586222,0.013,False
+with combinations,5,SP3,PETRELS (seasonal) + diurnal EWMA,two-way,33.92346120732849,0.008,False
+with combinations,5,SP3,SPD-SRU (seasonal) + EWMA,two-way,33.7250289190526,1.0,True
+with combinations,5,SP3,SPD-SRU (seasonal) + diurnal EWMA,two-way,33.60291892010719,1.0,True
+with combinations,5,SP3,EWMA + diurnal EWMA,two-way,33.83016760114919,0.003,False
+with combinations,5,SP3,Pi_3(EWMA) + EWMA,two-way,35.30833890535288,0.0,False
+with combinations,5,SP3,Pi_3(EWMA) + diurnal EWMA,two-way,33.65003410909929,1.0,True
+with combinations,5,SP3,EWMA(second rate) + EWMA,two-way,34.99664131139785,0.0,False
+with combinations,5,SP3,EWMA(second rate) + diurnal EWMA,two-way,33.69531693135302,0.031,False
+with combinations,5,SP3,diurnal EWMA(second rate) + EWMA,two-way,33.50741287035322,1.0,True
+with combinations,5,SP3,diurnal EWMA(second rate) + diurnal EWMA,two-way,33.92202768951695,0.018,False
+with combinations,5,SP3,NGF (seasonal) + Euclidean vech-GRU (seasonal) + EWMA,three-way,33.98997001830952,0.0,False
+with combinations,5,SP3,NGF (seasonal) + Euclidean vech-GRU (seasonal) + diurnal EWMA,three-way,33.56665091747544,1.0,True
+with combinations,5,SP3,NGF (seasonal) + SPD-SRU (seasonal) + EWMA,three-way,33.76456196768899,1.0,True
+with combinations,5,SP3,NGF (seasonal) + SPD-SRU (seasonal) + diurnal EWMA,three-way,33.608332917563935,1.0,True

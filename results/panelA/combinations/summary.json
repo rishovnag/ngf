@@ -1,0 +1,23 @@
+{
+  "run": "results/main_v5",
+  "test_blocks": 2737,
+  "integrity_max_abs_diff": 5.02859620610252e-09,
+  "diurnal_lambda": {
+    "1": 0.92,
+    "5": 0.96
+  },
+  "headline": {
+    "1": {
+      "best_series": "NGF + Euclidean vech-GRU + diurnal EWMA",
+      "best_qlike": 10.097431753084333,
+      "ewma": 11.452304536487263,
+      "diurnal_ewma": 10.803930203848315
+    },
+    "5": {
+      "best_series": "NGF (seasonal) + Euclidean vech-GRU (seasonal) + EWMA",
+      "best_qlike": 11.043262595734001,
+      "ewma": 12.103370502368207,
+      "diurnal_ewma": 11.800042486076423
+    }
+  }
+}

@@ -1,0 +1,3 @@
+# Panel B, fused filter, joint recipe, original covariance (limit of 80
+# epochs, as in the run `original`).
+extends: panel_b.yaml

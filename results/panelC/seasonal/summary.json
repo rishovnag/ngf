@@ -1,0 +1,25 @@
+{
+  "estimator": "subsampled",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "vech_gru_repair_rate": 0.0,
+  "tracker_params": {
+    "GROUSE": 100.0,
+    "PETRELS": 0.998
+  },
+  "spdsru_n_params": 8172,
+  "deseasonalize": true,
+  "phase_factors": [
+    1.8762403855894725,
+    0.7260967701510531,
+    0.6224750596550225,
+    0.7224824766796566,
+    1.0527053079247957
+  ],
+  "test_blocks": 2730
+}

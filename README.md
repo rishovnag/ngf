@@ -1,226 +1,213 @@
-# ngf — Neural Geodesic Filter for realized covariance
+# ngf — forecasting intraday realized covariance
 
-Code, frozen results stores, and estimated checkpoints for
+Code, realized-covariance stores, estimated weights and results for
 
-> Nag, R. and Choudhury, S. (2026). **Beating exponential smoothing
-> with a learned factor-subspace filter: rank-truncation loss and
-> forecast combination for realized covariance.** Under review at
-> *Studies in Nonlinear Dynamics & Econometrics*.
+> Nag, R. and Choudhury, S. (2026). **Forecasting intraday realized
+> covariance: seasonal adjustment, forecast combination, and the
+> contribution of learned manifold filters.** Submitted to *Studies in
+> Nonlinear Dynamics & Econometrics*.
 
-Every number in every table of the paper and its online appendix is
-produced by the pipelines in this repository from the frozen stores in
-`results/` and `ngf2/results/`. Nothing is typed by hand. License: MIT.
-Cite via `CITATION.cff`.
+The paper asks what improves on exponential smoothing when the realized
+covariance matrix of intraday blocks is forecast, on three panels of NSE
+equities (15 large caps, 15 mid caps, and the 30 names pooled) and at two
+horizons. Every table, figure and number of the paper is written by the
+scripts of this repository from the files under `results/`.
 
-## What the paper does, in code terms
-
-The paper has three stages. Each stage was frozen before the next was
-run (Section 6.3 of the paper).
-
-| Stage | Paper | Package | What it estimates |
-|---|---|---|---|
-| 1 | Sections 3, 7.3, 7.6–7.7 | `ngf/` | The Neural Geodesic Filter (NGF): a recurrent filter on Gr(N,k) × R^k × R^N, trained end-to-end on QLIKE, against EWMA, Ledoit–Wolf, DCC-GARCH, DCC-NL, HAR-DRD, GROUSE, PETRELS, SPD-SRU, a geodesic random walk, and a parameter-matched vech-GRU. |
-| 2 | Sections 4, 7.3–7.4 | `ngf/` + `ngf2/diagnostics.py` | The rank-truncation benchmark: the oracle truncation loss F_k and the compressed reference Π_k(EWMA). It attributes the NGF–EWMA gap to the rank-k observation family and screens candidate remedies before any is estimated. |
-| 3 | Sections 5, 7.1–7.2, 7.5–7.8 | `ngf2/` | Forecast combination of the filter with a full-covariance smoother (NGF-FC), the sector-banded correction (NGF-BR), their composition, placebo combinations, a second loss function, the Engle–Colacito test, and the rank sweep of the combination. |
-
-### Terminology: paper versus code
-
-The code predates the final wording of the paper. The identifiers in
-the code were kept so that the frozen configurations and results
-stores stay byte-identical to the runs. The map is
-
-| Paper | Code |
-|---|---|
-| rank-truncation benchmark | representation floor, `repr_floor` |
-| oracle truncation loss F_k | oracle floor |
-| rank-truncation loss ℓ_tr | compression tax, family tax, `family_tax` |
-| forecast combination with a full-covariance smoother (NGF-FC) | cone fusion, `ConeFusionFilter`, variant `fc` |
-| smoother | anchor, `anchors.py` |
-| combination weight β | gate, `beta` |
-| forgetting rate γ | `gamma` |
-| sector-banded correction (NGF-BR) | banded residual correction, variant `br` |
-| Stage 1 / Stage 3 | v1 / Phase 2 (v2) |
-| pre-specified | pre-registered |
-| benchmarks | baselines |
+License: MIT. Cite via `CITATION.cff`.
 
 ## Layout
 
 ```
-ngf/                    Stage-1 package
-  geometry.py           Grassmann Log/Exp/dist/Procrustes; SPD LE and AI metrics
-  state.py              Σ(s) reconstruction (PD by construction), Π_k, QLIKE
-  model.py              NGF: GRU dynamics, horizontal heads, gain network, filter
-  data.py               minute panel -> per-block RCOV store; audit; events; features
-  baselines.py          EWMA, DCC-GARCH, DCC-NL, HAR-DRD, Ledoit-Wolf, geodesic RW,
-                        GROUSE, PETRELS, SPD-SRU, parameter-matched vech-GRU
-  evaluation.py         QLIKE series, DM (Newey-West), MCS (block bootstrap), GMV,
-                        CUSUM and projection-residual readouts
-  train.py              sequence training, splits, full-series forecasting
-  synthetic.py          planted Gr(8,2) validation (the Stage-1 gate)
-scripts/                Stage-1 drivers (see "Reproduction order")
-configs/                frozen Stage-1 configurations (ablations, Panel B)
-tests/                  Stage-1 unit tests
-events/registry.yaml    hand-labelled stress-event registry (readouts)
-results/                FROZEN Stage-1 stores: rcov_store.npz, main_v2, main_v3,
-                        ablation_*, panelB/, diagnostics/, synthetic/
-ngf2/                   Stage-3 package and drivers (own pyproject; imports ngf)
-  ngf2/anchors.py       full-covariance smoother (linear | log space)
-  ngf2/fusion.py        NGF-FC: factored prior + smoother + combination weight
-  ngf2/banded.py        band / sector masks, residual smoother, Gershgorin PD safeguard
-  ngf2/diagnostics.py   rank-truncation loss of candidate families (screening)
-  ngf2/train.py         Stage-1 recipe verbatim; joint or frozen-backbone estimation
-  ngf2/scripts/         Stage-3 drivers (see "Reproduction order")
-  ngf2/configs/         frozen Stage-3 configurations (Panels A and B; joint,
-                        frozen, frozen at k = 2, 4, 5, 6; BR; FC+BR)
-  ngf2/tests/           nesting propositions, PD guarantees, masks, smoke test
-  ngf2/results/         FROZEN Stage-3 stores: fc_main, fc_frozen, fc_frozen_k*,
-                        br_main, fcbr_main, panelB, family_tax, fixed_beta,
-                        mcs_full, placebo, extra_losses, rank_curve
+ngf/                     the package
+  config.py              defaults (Panel A) and YAML overrides with `extends:`
+  data.py                minute bars -> store; the intraday level factor
+  geometry.py, state.py  Grassmann maps; the rank-k factor state and QLIKE
+  model.py, train.py     the factor-subspace filter (NGF) and its estimation
+  fusion.py              the fused filter (NGF-FC): filter + estimated smoother
+  baselines.py           EWMA, diurnal EWMA, DCC, DCC-NL, Cholesky-HAR,
+                         Ledoit-Wolf, geodesic random walk, GROUSE, PETRELS,
+                         Euclidean vech-GRU, SPD-SRU
+  evaluation.py          QLIKE series, Diebold-Mariano test, model confidence set
+  forecast_store.py      forecasts on disk (lower triangle, float64)
+  labels.py              names shown in tables
+scripts/
+  build_rcov.py          1  minute bars -> results/panelX/rcov_store.npz
+  run_experiments.py     2  the single forecasters of a panel
+  run_fused.py           3  the fused filter
+  combination_analysis.py  4  combinations, losses, tests, portfolios
+  paper_mcs.py           5  the confidence sets reported in the paper
+  make_paper_tables.py   6  tables and in-text numbers of the paper
+  make_paper_figures.py  7  figures of the paper
+configs/                 one file per panel and run (see below)
+tests/                   64 tests (`pytest`)
+results/                 stores, weights, loss series, combination outputs
 ```
-
-The manuscript, its figures, and the table fragments it `\input`s live
-in a local `paper/` directory that is not part of the repository. The
-drivers below write the fragments there (`paper/table_*.tex`).
-
-## Data
-
-Raw NSE one-minute bars were obtained under a commercial data license
-and cannot be redistributed. Everything derived from them is here:
-
-* `results/rcov_store.npz` — Panel A (15 large caps, 2015–2026,
-  T = 13,685 blocks of 75 minutes): per-block realized covariance under
-  three estimators, block returns, exogenous features.
-* `results/panelB/rcov_store.npz` — the same for Panel B (15 mid caps).
-* `results/main_v2/ngf_seed*.pth`, `results/ablation_*/ngf_seed*.pth`,
-  `results/panelB/**/ngf_seed*.pth` — Stage-1 checkpoints.
-* `ngf2/results/*/v2_seed*.pth` — Stage-3 checkpoints.
-* `qlike_*_h{1,5}.csv` in every results directory — the per-block loss
-  series behind every DM test and confidence set.
-
-Readers who hold a license for NSE minute bars can rebuild the stores
-with `scripts/build_rcov.py` from `data/{SYMBOL}_minute.csv` files
-(columns `date, open, high, low, close, volume`).
 
 ## Install
 
 ```bash
-pip install -e .[dev]          # Stage-1 package `ngf`
-cd ngf2 && pip install -e .[dev] && cd ..   # Stage-3 package `ngf2`
-```
-
-Python ≥ 3.10, PyTorch ≥ 2.0. No GPU is required for any step.
-
-## Reproduction order
-
-Every command below is deterministic given the frozen stores. The
-table fragment that each step writes is named with the table or
-appendix section of the paper that it fills.
-
-### Stage 1 (repository root)
-
-```bash
+pip install -e ".[dev,paper]"
 pytest
-python scripts/run_synthetic.py                       # gate; must pass first
-python scripts/build_rcov.py                          # skip if results/rcov_store.npz is present
-python scripts/run_experiments.py --tag main_v2       # NGF (5 seeds) + pre-specified benchmarks
-python scripts/run_experiments.py --tag main_v3 --reuse-ngf main_v2
-                                                      # + DCC-NL, GROUSE, PETRELS, SPD-SRU on the
-                                                      #   frozen NGF forecasts          -> Table 1
-python scripts/run_ablations.py                       # k = 2,4,5,6; fixed gain; kernel target
-python scripts/compute_repr_floor.py --tag main_v3    # F_k and Π_k(EWMA)        -> Table 6
-python scripts/tracker_readout.py --tag main_v3 --method petrels
-python scripts/tracker_readout.py --tag main_v3 --method grouse
-python scripts/readout_inference.py --tag main_v3     # AUC bootstrap CIs      -> appendix
-python scripts/sensitivity.py --tag main_v3           # MCS block lengths, DM ranges
-python scripts/check_level_bias.py --tag main_v2      # Jensen check           -> appendix
-python scripts/benchmark_complexity.py                # cost table             -> appendix
-python scripts/make_tables.py --tag main_v3           # table_main, table_h5, table_floor,
-                                                      # table_ablations, table_gmv,
-                                                      # table_sdm, table_sseeds, ...
 ```
 
-`main_v2` and `main_v3` share the same five NGF checkpoints. `main_v3`
-adds the post-hoc benchmarks (DCC-NL, GROUSE, PETRELS, SPD-SRU) scored
-against the frozen Stage-1 NGF forecasts. The frozen-backbone recipe of
-Stage 3 reads its backbone from `results/main_v2`.
+Python 3.10 or later; PyTorch on CPU is sufficient. All geometry runs in
+double precision.
 
-### Panel B (repository root)
+## Data
+
+The NSE minute bars were used under a commercial license and are not
+distributed (`data/{SYMBOL}_minute.csv`, ignored by git). Everything
+derived from them is: `results/panelX/rcov_store.npz` holds, for every
+intraday block, the subsampled five-minute realized covariance (`rcov`),
+the block return, the four exogenous features and the calendar;
+`conditioning.csv`, `audit.csv` and `panel_summary.csv` describe the
+build. Sessions are aligned across the names of a panel, so the store of
+Panel C is built from the minute bars and is not the union of the other
+two.
+
+## Results directory
+
+```
+results/panelA/                  (panelB has the same layout)
+  rcov_store.npz ...             the store and its build reports
+  original/                      single forecasters, original covariance
+  seasonal/                      single forecasters, deseasonalized covariance
+  cap300_vech/, cap300_spdsru/   the two estimated benchmarks, original
+                                 covariance, limit of 300 epochs
+  fc_original/                   fused filter, joint recipe, original covariance
+  fc_seasonal/                   fused filter, joint recipe, deseasonalized
+  fc_frozen_seasonal/            fused filter, frozen recipe, deseasonalized
+  combinations/                  output of scripts 4 and 5 for the panel
+results/panelC/                  seasonal/, fc_frozen_seasonal/, combinations/
+```
+
+A run directory holds `config_snapshot.json`, `summary.json`, the weights
+of the filter (`ngf_seed{s}.pth`) or of the fused filter
+(`fc_seed{s}.pth`), training histories, the test QLIKE of every seed and
+block (`*_per_seed.npy`) and of every model (`qlike_{model}_h{h}.csv`).
+The forecasts themselves (`forecasts/`, 50 MB to 900 MB per run) are not
+under version control; see "Regenerating the forecasts".
+
+## Reproducing the paper
+
+Steps 6 and 7 need only this repository. Steps 4 and 5 need the
+forecasts. Steps 2 and 3 re-estimate the models. Step 1 needs the minute
+bars.
 
 ```bash
+# 1  stores (needs data/)
+python scripts/build_rcov.py --config configs/panel_a.yaml
 python scripts/build_rcov.py --config configs/panel_b.yaml
-python scripts/run_experiments.py --config configs/panel_b.yaml --tag main
-python scripts/compute_repr_floor.py --config configs/panel_b.yaml --tag main
-for K in 2 4 5 6; do
-  python scripts/run_experiments.py --config configs/panel_b_k$K.yaml \
-      --tag k$K --skip-dcc --skip-trackers --skip-spdsru --skip-vech
-done
-python scripts/panelb_rank_repair.py                  # -> results/panelB/diagnostics/rank_repair.csv
-python scripts/make_tables.py --tag main_v3           # also emits table_panelb, table_panelb_ranks
+python scripts/build_rcov.py --config configs/panel_c.yaml
+
+# 2  single forecasters
+python scripts/run_experiments.py --config configs/panel_a.yaml --tag original
+python scripts/run_experiments.py --config configs/panel_a_seasonal.yaml --tag seasonal
+python scripts/run_experiments.py --config configs/panel_b.yaml --tag original
+python scripts/run_experiments.py --config configs/panel_b_seasonal.yaml --tag seasonal
+python scripts/run_experiments.py --config configs/panel_c_seasonal.yaml --tag seasonal
+
+# 3  fused filter (the frozen recipe reads the filter of the seasonal run)
+python scripts/run_fused.py --config configs/panel_a_fc.yaml --tag fc_original
+python scripts/run_fused.py --config configs/panel_a_fc_seasonal.yaml --tag fc_seasonal
+python scripts/run_fused.py --config configs/panel_a_fc_frozen_seasonal.yaml --tag fc_frozen_seasonal
+python scripts/run_fused.py --config configs/panel_b_fc.yaml --tag fc_original
+python scripts/run_fused.py --config configs/panel_b_fc_seasonal.yaml --tag fc_seasonal
+python scripts/run_fused.py --config configs/panel_b_fc_frozen_seasonal.yaml --tag fc_frozen_seasonal
+python scripts/run_fused.py --config configs/panel_c_fc_frozen_seasonal.yaml --tag fc_frozen_seasonal
+
+# 4  combination analysis
+python scripts/combination_analysis.py --config configs/panel_a.yaml --run results/panelA/original --also-run results/panelA/seasonal=seasonal --reference "NGF-FC=results/panelA/fc_original" --reference "NGF-FC (seasonal)=results/panelA/fc_seasonal::NGF-FC" --reference "NGF-FC (frozen, seasonal)=results/panelA/fc_frozen_seasonal::NGF-FC"
+python scripts/combination_analysis.py --config configs/panel_b.yaml --run results/panelB/original --also-run results/panelB/seasonal=seasonal --reference "NGF-FC=results/panelB/fc_original" --reference "NGF-FC (seasonal)=results/panelB/fc_seasonal::NGF-FC" --reference "NGF-FC (frozen, seasonal)=results/panelB/fc_frozen_seasonal::NGF-FC"
+python scripts/combination_analysis.py --config configs/panel_c.yaml --run results/panelC/seasonal --reference "NGF-FC (frozen, seasonal)=results/panelC/fc_frozen_seasonal::NGF-FC"
+
+# 5  confidence sets of the paper
+python scripts/paper_mcs.py --config configs/panel_a.yaml
+python scripts/paper_mcs.py --config configs/panel_b.yaml
+python scripts/paper_mcs.py --config configs/panel_c.yaml
+
+# 6, 7  tables, numbers and figures (into the manuscript directory)
+python scripts/make_paper_tables.py --out paper/snde-submission
+python scripts/make_paper_figures.py --dir paper/snde-submission
 ```
 
-`k = 2` was selected post hoc on Panel B by this sweep. The paper says
-so. Every Panel-A result keeps the pre-specified `k = 3`.
-
-### Stage 3 (from `ngf2/`)
+The robustness check of the epoch limit (Supplementary Material,
+Section S2):
 
 ```bash
-cd ngf2
-pytest
-python scripts/run_synthetic.py                       # gate; must pass first
-python scripts/compute_family_tax.py                  # screening             -> Table 7
-# the four pre-specified estimators and the Panel-B replication
-python scripts/run_experiments.py --config configs/panel_a_fc.yaml        --tag fc_main   --reuse-v1-losses ../results/main_v3
-python scripts/run_experiments.py --config configs/panel_a_fc_frozen.yaml --tag fc_frozen --reuse-v1-losses ../results/main_v3
-python scripts/run_experiments.py --config configs/panel_a_br.yaml        --tag br_main   --reuse-v1-losses ../results/main_v3
-python scripts/run_experiments.py --config configs/panel_a_fcbr.yaml      --tag fcbr_main --reuse-v1-losses ../results/main_v3
-python scripts/run_experiments.py --config configs/panel_b_fc.yaml        --tag fc_panelB
-python scripts/export_beta_paths.py --config configs/panel_a_fc.yaml --tag fc_main
-python scripts/make_tables.py --out ../paper          # table_v2_main, _dm, _seeds, _gmv,
-                                                      # _beta, _readouts, _tax, _taxfull
-# analyses added for the SNDE version
-python scripts/fixed_beta_control.py                  # constant-weight control  (Section 7.5)
-python scripts/mcs_full.py                            # MCS vs all 14 benchmarks -> Table 2, appendix
-python scripts/placebo_combinations.py --with-spdsru  # placebo combinations     -> Table 9, Fig. 13
-python scripts/extra_losses.py --with-spdsru          # Engle-Colacito -> Table 4; Frobenius -> appendix
-for K in 2 4 5 6; do                                  # rank sweep of the frozen combination
-  python scripts/run_experiments.py --config configs/panel_a_fc_frozen_k$K.yaml \
-      --tag fc_frozen_k$K --reuse-v1-losses ../results/main_v3
-done
-python scripts/rank_curve.py                          # -> table_v2_rankcurve (Fig. 9, appendix)
+python scripts/run_experiments.py --config configs/panel_a_cap300.yaml --tag cap300_vech --controls-only --skip-spdsru
+python scripts/run_experiments.py --config configs/panel_a_cap300.yaml --tag cap300_spdsru --controls-only --skip-vech
+python scripts/run_experiments.py --config configs/panel_b_cap300.yaml --tag cap300_vech --controls-only --skip-spdsru
 ```
 
-The frozen-at-`k` configurations read their backbones from
-`../results/ablation_k{K}`. `extra_losses.py --tables-only` rewrites
-the two fragments from saved series without recomputing forecasts.
+### Regenerating the forecasts
 
-## Pre-specification and staging
+The filter and the fused filter are regenerated from their stored
+weights without estimation; the two estimated benchmarks have no stored
+weights and are re-estimated (seeds are fixed).
 
-Each results directory holds a `config_snapshot.json` written at run
-time. The Stage-1 NGF checkpoints (`results/main_v2`) were frozen
-before any Stage-3 estimation; the Stage-3 drivers consume the Stage-1
-loss series read-only (`--reuse-v1-losses`) so that every Stage-1
-number in a Stage-3 table is byte-identical to the Stage-1 run. The
-Stage-3 success criterion and failure conditions were written down in
-`ngf2/README.md` before the first Stage-3 estimation and that section
-is unchanged. The git history keeps the dated commits of both stages:
-`ngf2/` was developed as a nested repository and is merged here as a
-subtree with its commits intact.
+```bash
+python scripts/run_experiments.py --config configs/panel_a_seasonal.yaml --tag seasonal --reuse-ngf seasonal
+python scripts/run_fused.py --config configs/panel_a_fc_frozen_seasonal.yaml --tag fc_frozen_seasonal --reuse fc_frozen_seasonal
+```
 
-## Honest caveats
+`combination_analysis.py` checks that the forecasts it reads reproduce
+the stored loss series of every model before it uses them.
 
-* The arccos in the principal angles is clamped with a dtype-aware
-  epsilon; Exp and Log use a safe-where small-step branch. All geometry
-  runs in float64.
-* F_k is measured, not assumed: Π_k is the greedy top-k
-  eigendecomposition, not the family-optimal projection, and F_k is not
-  monotone in k on factor-free matrices. The tests document this.
-* `run_experiments.py` writes `gmv.csv` from the last trained seed.
-  The Engle–Colacito test in `extra_losses.py` uses seed-mean
-  forecasts. The paper states both conventions (Section 7.2).
-* DCC and DCC-NL are the slowest benchmarks; `--skip-dcc` omits them
-  while iterating. At N = 15 the nonlinear-shrinkage correction to the
-  correlation target is negligible, as the paper reports.
-* The SPD-SRU rows of the placebo and Engle–Colacito tables come from a
-  re-estimation under the shared recipe (`--with-spdsru`), not from the
-  Stage-1 results store; the re-estimated test QLIKE reproduces the
-  Stage-1 value (12.797 at h = 1, 11.790 at h = 5).
+## What the scripts compute
+
+- **Intraday level factor.** `deseasonalize: true` fits every model of a
+  run to `Sigma_t / s_b(t)`, with the block-position factors `s_b` from
+  the training sample, and multiplies its forecast of block `t` by
+  `s_b(t)` before it is scored and stored. QLIKE is invariant to the
+  rescaling. Nothing after the training sample enters the factors.
+- **One recipe for every estimated model.** The filter, the fused
+  filter, the Euclidean vech-GRU and SPD-SRU share the loss, the
+  optimizer, the learning-rate schedule, the number of updates per epoch
+  and the stopping rule; the vech-GRU receives the filter's exogenous
+  inputs and is matched to it in parameter count.
+- **Alignment.** Every forecaster returns `{h: (T, N, N)}` in which entry
+  `t` is the forecast of block `t` issued at `t - h`; `tests/` checks,
+  for every forecaster, that this forecast depends on nothing later than
+  block `t - h`.
+- **Combinations.** Weights are constants selected on the validation
+  sample; the test sample is used for scoring only. The two-smoother
+  benchmark Z of the paper is the best, on the validation sample, of the
+  `EWMA(second rate)` and `diurnal EWMA(second rate)` combinations.
+- **Confidence sets.** `mcs.csv` contains every series. `mcs_paper.csv`
+  leaves out the GROUSE tracker fitted to the deseasonalized covariance,
+  whose few near-singular forecasts prevent its elimination
+  (`scripts/paper_mcs.py`).
+
+## Notes on the stored results
+
+- **Epoch limit of the runs `original`.** These runs used a limit of 80
+  epochs. The filter stops before it in every seed; the two estimated
+  benchmarks reach it. `cap300_*` re-estimates the benchmarks under the
+  limit of 300 used by the seasonal runs; SPD-SRU was not re-estimated on
+  Panel B.
+- **Provenance of weights.** The filter of the runs `original` and the
+  fused filter of the runs `fc_original` were estimated in August 2026
+  and are evaluated with the corrected horizon alignment; their training
+  histories are stored with them.
+- **Names at run time.** `config_snapshot.json` and the JSON files under
+  `combinations/` record the paths in use when a run was made. The
+  directories were renamed on 21 November 2026:
+
+  | now | at run time |
+  |---|---|
+  | `results/panelA/…` | `results/…` (Panel A had no directory of its own) |
+  | `original` | `main_v5` (weights of the filter from `main_v2`; Panel B: `main`) |
+  | `cap300_vech`, `cap300_spdsru` | `control_long`, `spdsru_long` |
+  | `fc_original` | `ngf2/results/fc_main_v5` (Panel B: `fc_panelB_v5`) |
+  | `fc_seasonal`, `fc_frozen_seasonal` | the same names under `ngf2/results/` |
+  | `panelX/combinations` | `panelX/seasonal/combinations` |
+  | store key `rcov` | `subsampled` |
+  | `fc_seed*.pth`, `fc_training.csv`, `fc_qlike_*` | `v2_seed*.pth`, `v2_training.csv`, `v2_qlike_*` |
+
+  The stores were rewritten without the two realized-covariance
+  estimators that the paper does not use; the arrays that remain are
+  unchanged.
+- **Earlier versions.** The readouts, ablations, rank sweeps, banded
+  corrections and the first evaluation protocol of earlier manuscripts
+  are in the git history before version 3.0.0.

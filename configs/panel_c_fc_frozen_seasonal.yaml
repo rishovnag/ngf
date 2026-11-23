@@ -1,0 +1,6 @@
+# Panel C, fused filter, frozen recipe, deseasonalized covariance: the
+# filter is read from the seasonal run of scripts/run_experiments.py and
+# held fixed; the smoothing rate and the weight network are estimated.
+extends: panel_c_seasonal.yaml
+freeze_base: true
+base_checkpoint_dir: results/panelC/seasonal

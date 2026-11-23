@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "If you use this code or the released results stores, please cite the accompanying paper."
-title: "ngf: Neural Geodesic Filter, rank-truncation benchmark and forecast combination for realized covariance"
+message: "If you use this code or the released results, please cite the accompanying paper."
+title: "ngf: forecasting intraday realized covariance with seasonal adjustment, forecast combination and learned manifold filters"
 authors:
   - family-names: Nag
     given-names: Rishov
@@ -10,14 +10,14 @@ authors:
     affiliation: "University of Calcutta"
 repository-code: "https://github.com/rishovnag/ngf"
 license: MIT
-version: 2.0.0
-date-released: 2026-10-26
+version: 3.0.0
+date-released: 2026-11-21
 preferred-citation:
   type: article
   title: >-
-    Beating exponential smoothing with a learned factor-subspace
-    filter: rank-truncation loss and forecast combination for realized
-    covariance
+    Forecasting intraday realized covariance: seasonal adjustment,
+    forecast combination, and the contribution of learned manifold
+    filters
   authors:
     - family-names: Nag
       given-names: Rishov
@@ -26,4 +26,4 @@ preferred-citation:
       given-names: Sankhayan
       affiliation: "University of Calcutta"
   year: 2026
-  notes: "Under review at Studies in Nonlinear Dynamics & Econometrics"
+  notes: "Submitted to Studies in Nonlinear Dynamics & Econometrics"

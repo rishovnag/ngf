@@ -1,0 +1,18 @@
+{
+  "estimator": "subsampled",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "controls_only": true,
+  "epochs_cap": 300,
+  "mean_test_qlike": {
+    "SPD-SRU h=1": 11.249555180468434,
+    "SPD-SRU h=5": 11.96826763308361
+  },
+  "spdsru_n_params": 2097,
+  "test_blocks": 2737
+}

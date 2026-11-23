@@ -1,0 +1,36 @@
+# Panel C: the 30 names of Panels A and B pooled. Sessions are aligned
+# across all 30 names, so the store is built from the minute bars and is
+# not the union of the other two stores.
+stock_list:
+  - HDFCBANK
+  - ICICIBANK
+  - SBIN
+  - KOTAKBANK
+  - TCS
+  - INFY
+  - HCLTECH
+  - RELIANCE
+  - ONGC
+  - TATASTEEL
+  - HINDUNILVR
+  - ITC
+  - ASIANPAINT
+  - MARUTI
+  - LT
+  - FEDERALBNK
+  - CANBK
+  - LICHSGFIN
+  - MPHASIS
+  - PERSISTENT
+  - COFORGE
+  - TATAPOWER
+  - JSWENERGY
+  - SRF
+  - GODREJCP
+  - DABUR
+  - MARICO
+  - CUMMINSIND
+  - ASHOKLEY
+  - BHARATFORG
+results_dir: results/panelC
+rcov_store: results/panelC/rcov_store.npz

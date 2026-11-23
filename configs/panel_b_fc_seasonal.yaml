@@ -1,0 +1,3 @@
+# Panel B, fused filter, joint recipe, deseasonalized covariance: the
+# filter, the smoothing rate and the weight network are estimated together.
+extends: panel_b_seasonal.yaml

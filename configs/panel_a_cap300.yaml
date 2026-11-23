@@ -1,0 +1,6 @@
+# Panel A, original covariance, limit of 300 epochs. The run `original`
+# used a limit of 80 epochs, which the two estimated benchmarks reach;
+# this configuration re-estimates them without a binding limit
+# (scripts/run_experiments.py --controls-only).
+extends: panel_a.yaml
+epochs: 300

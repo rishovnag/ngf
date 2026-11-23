@@ -1,0 +1,8 @@
+# Panel C, every model fitted to the deseasonalized covariance: the
+# block-position level factors are estimated on the training sample and
+# forecasts are returned to the original scale before they are scored.
+# The limit of 300 epochs is not reached by any model: the early-stopping
+# rule ends every estimation.
+extends: panel_c.yaml
+deseasonalize: true
+epochs: 300
